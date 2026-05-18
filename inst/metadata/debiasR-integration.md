@@ -13,6 +13,8 @@ Recommended `debiasR` contract:
   - `lad_OD_travel2work`
   - `census_lad_OD_travel2work`
   - `lad_centroids`
+  - `msoa_covariates`
+  - `lad_covariates`
 - Expect the stable schema:
   - `origin`: character
   - `destination`: character
@@ -21,6 +23,13 @@ Recommended `debiasR` contract:
   - `area`: character LAD code
   - `name`: character LAD name
   - `easting`, `northing`, `longitude`, `latitude`: finite numeric coordinates
+- For `msoa_covariates` and `lad_covariates`, expect:
+  - `area`: character MSOA or LAD/LTLA code
+  - `name`: character area name
+  - `year`: integer Census year
+  - `per_ukborn`, `per_age_20.29`, `per_age_70plus`, `per_level4`,
+    `per_hh_no_centralheat`, `per_NS_SeC_L13_routine`, `rural_pct`: finite
+    numeric percentages
 - Continue to keep modelling, adjustment, validation, and example-data loading
   logic in `debiasR`.
 - Use `lad_centroids` to compute selected-area LAD distances in `debiasR`

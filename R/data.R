@@ -132,3 +132,74 @@
 #'
 #' @seealso [lad_OD_travel2work]
 "lad_centroids"
+
+#' Census 2021 MSOA covariates
+#'
+#' Selected Census 2021 topic-summary covariates for Middle Layer Super Output
+#' Areas (MSOAs), using the requested label-5 variable names from
+#' `dictionary.csv`.
+#'
+#' @format A data frame with 7,264 rows and 10 variables:
+#' \describe{
+#'   \item{area}{Character. MSOA21 code.}
+#'   \item{name}{Character. MSOA name.}
+#'   \item{year}{Integer. Census year.}
+#'   \item{per_ukborn}{Numeric. Percentage UK-born.}
+#'   \item{per_age_20.29}{Numeric. Percentage aged 20-29.}
+#'   \item{per_age_70plus}{Numeric. Percentage aged 70 or over.}
+#'   \item{per_level4}{Numeric. Percentage with level 4 qualifications.}
+#'   \item{per_hh_no_centralheat}{Numeric. Percentage of households without
+#'     central heating.}
+#'   \item{per_NS_SeC_L13_routine}{Numeric. Percentage in NS-SeC L13 routine
+#'     occupations.}
+#'   \item{rural_pct}{Numeric. Percentage rural.}
+#' }
+#'
+#' @source Office for National Statistics Census 2021 topic-summary inputs,
+#'   `combined-data-msoa.csv`, with variable names selected from
+#'   `dictionary.csv`. Source data are available under the Open Government
+#'   Licence v3.0.
+#'
+#' @details The packaged table renames `geography.code` to `area`,
+#'   `geography` to `name`, and `date` to `year`. The source column
+#'   `per_age_20-29` is renamed to the label-5/R-facing name
+#'   `per_age_20.29`. All covariates are finite numeric percentages between
+#'   0 and 100, and the areas cover the packaged MSOA OD flow assets.
+#'
+#' @seealso [msoa_OD_travel2work], [census_msoa_OD_travel2work]
+"msoa_covariates"
+
+#' Census 2021 LAD covariates
+#'
+#' Selected Census 2021 topic-summary covariates for Local Authority Districts
+#' (LADs), using the requested label-5 variable names from `dictionary.csv`.
+#'
+#' @format A data frame with 331 rows and 10 variables:
+#' \describe{
+#'   \item{area}{Character. LAD/LTLA area code.}
+#'   \item{name}{Character. LAD/LTLA name.}
+#'   \item{year}{Integer. Census year.}
+#'   \item{per_ukborn}{Numeric. Percentage UK-born.}
+#'   \item{per_age_20.29}{Numeric. Percentage aged 20-29.}
+#'   \item{per_age_70plus}{Numeric. Percentage aged 70 or over.}
+#'   \item{per_level4}{Numeric. Percentage with level 4 qualifications.}
+#'   \item{per_hh_no_centralheat}{Numeric. Percentage of households without
+#'     central heating.}
+#'   \item{per_NS_SeC_L13_routine}{Numeric. Percentage in NS-SeC L13 routine
+#'     occupations.}
+#'   \item{rural_pct}{Numeric. Percentage rural.}
+#' }
+#'
+#' @source Office for National Statistics Census 2021 topic-summary inputs,
+#'   `combined-data-lad.csv`, with variable names selected from
+#'   `dictionary.csv`. Source data are available under the Open Government
+#'   Licence v3.0.
+#'
+#' @details The packaged table renames `geography.code` to `area`,
+#'   `geography` to `name`, and `date` to `year`. The source column
+#'   `per_age_20-29` is renamed to the label-5/R-facing name
+#'   `per_age_20.29`. All covariates are finite numeric percentages between
+#'   0 and 100, and the areas cover the packaged LAD/LTLA OD flow assets.
+#'
+#' @seealso [lad_OD_travel2work], [census_lad_OD_travel2work]
+"lad_covariates"

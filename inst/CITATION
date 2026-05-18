@@ -6,7 +6,7 @@ bibentry(
     person("Carmen", "Cabrera")
   ),
   year = "2026",
-  note = "R package version 0.0.0.9002",
+  note = "R package version 0.0.0.9003",
   url = "https://github.com/de-bias/debiasRdata"
 )
 
@@ -45,4 +45,13 @@ bibentry(
   year = "2022",
   url = "https://www.data.gov.uk/dataset/local-authority-districts-december-2021-gb-bfc",
   note = "Used to derive lad_centroids; licensed under the Open Government Licence v3.0"
+)
+
+bibentry(
+  bibtype = "Misc",
+  title = "Census 2021 topic summaries",
+  author = "{Office for National Statistics}",
+  year = "2023",
+  url = "https://www.ons.gov.uk/census/aboutcensus/censusproducts/topicsummaries",
+  note = "Used to derive msoa_covariates and lad_covariates; licensed under the Open Government Licence v3.0"
 )

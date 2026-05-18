@@ -24,9 +24,14 @@ zenodo_download_url <- paste0(
 
 nomis_source_url <- "https://www.nomisweb.co.uk/sources/census_2021_od"
 nomis_download_url <- "https://www.nomisweb.co.uk/output/census/2021/odwp01ew.zip"
+census_topic_summary_url <- "https://www.ons.gov.uk/census/aboutcensus/censusproducts/topicsummaries"
 local_census_root <- "/Volumes/DEBIAS/data/inputs/census/odwp01ew"
 local_lookup_root <- "/Volumes/DEBIAS/data/inputs/geographies/lookup21ew"
 local_boundary_root <- "/Volumes/DEBIAS/data/inputs/geographies/boundaries"
+local_covariate_roots <- c(
+  "/Volumes/rdm04/DEBIAS/data/inputs/census/census2021-ts",
+  "/Volumes/DEBIAS/data/inputs/census/census2021-ts"
+)
 oa_msoa_lad_lookup_url <- paste0(
   "https://open-geography-portalx-ons.hub.arcgis.com/api/download/v1/items/",
   "b9ca90c10aaa4b8d9791e9859a38ca67/csv?layers=0"
@@ -101,6 +106,42 @@ lad_boundary_path <- find_first_existing(c(
   file.path(repo_root, "data-raw", "source", "LAD_Dec_2021_GB_BFC_2022.gpkg")
 ))
 
+covariate_root <- find_first_existing(c(
+  local_covariate_roots,
+  file.path(repo_root, "data-raw", "source", "census2021-ts")
+))
+if (is.null(covariate_root)) {
+  stop(
+    "Covariate build requires dictionary.csv, combined-data-lad.csv, ",
+    "and combined-data-msoa.csv under one of: ",
+    paste(c(local_covariate_roots, file.path(repo_root, "data-raw", "source", "census2021-ts")),
+      collapse = ", "
+    )
+  )
+}
+covariate_dictionary_path <- file.path(covariate_root, "dictionary.csv")
+lad_covariate_source_path <- file.path(covariate_root, "combined-data-lad.csv")
+msoa_covariate_source_path <- file.path(covariate_root, "combined-data-msoa.csv")
+missing_covariate_sources <- c(
+  covariate_dictionary_path,
+  lad_covariate_source_path,
+  msoa_covariate_source_path
+)
+missing_covariate_sources <- missing_covariate_sources[!file.exists(missing_covariate_sources)]
+if (length(missing_covariate_sources) > 0L) {
+  stop("Missing covariate source files: ", paste(missing_covariate_sources, collapse = ", "))
+}
+
+covariate_columns <- c(
+  "per_ukborn",
+  "per_age_20.29",
+  "per_age_70plus",
+  "per_level4",
+  "per_hh_no_centralheat",
+  "per_NS_SeC_L13_routine",
+  "rural_pct"
+)
+
 normalize_od <- function(df, origin_col, destination_col, flow_col) {
   out <- data.frame(
     origin = as.character(df[[origin_col]]),
@@ -171,6 +212,37 @@ validate_centroids <- function(df, name) {
   invisible(TRUE)
 }
 
+validate_covariates <- function(df, name, area_regex) {
+  required <- c("area", "name", "year", covariate_columns)
+  if (!identical(names(df), required)) {
+    stop(name, " must have columns: ", paste(required, collapse = ", "))
+  }
+  if (!is.character(df$area) || !is.character(df$name)) {
+    stop(name, "$area and $name must be character.")
+  }
+  if (!is.integer(df$year)) {
+    stop(name, "$year must be integer.")
+  }
+  if (anyNA(df$area) || anyNA(df$name) || anyNA(df$year)) {
+    stop(name, " must not contain missing area identifiers, names, or years.")
+  }
+  if (any(!grepl(area_regex, df$area))) {
+    stop(name, "$area contains codes outside the expected geography format.")
+  }
+  if (anyDuplicated(df$area) > 0L) {
+    stop(name, " must not contain duplicate area codes.")
+  }
+  for (column in covariate_columns) {
+    if (!is.numeric(df[[column]])) {
+      stop(name, "$", column, " must be numeric.")
+    }
+    if (any(!is.finite(df[[column]]) | df[[column]] < 0 | df[[column]] > 100)) {
+      stop(name, "$", column, " must contain finite percentages between 0 and 100.")
+    }
+  }
+  invisible(TRUE)
+}
+
 build_lad_od_from_msoa <- function(df, lookup) {
   od <- data.frame(
     origin_msoa = as.character(df[["MSOA21CD_home"]]),
@@ -225,6 +297,73 @@ build_lad_centroids <- function(path) {
     stringsAsFactors = FALSE
   )
   out <- out[grepl("^[A-Z][0-9]{8}$", out$area), , drop = FALSE]
+  out <- out[order(out$area), , drop = FALSE]
+  row.names(out) <- NULL
+  out
+}
+
+read_covariate_dictionary <- function(path) {
+  dictionary <- utils::read.csv(
+    path,
+    check.names = FALSE,
+    stringsAsFactors = FALSE
+  )
+  dictionary[] <- lapply(dictionary, function(x) {
+    if (is.character(x)) {
+      trimws(x)
+    } else {
+      x
+    }
+  })
+  dictionary
+}
+
+resolve_covariate_sources <- function(dictionary, raw_names) {
+  source_columns <- character(length(covariate_columns))
+  names(source_columns) <- covariate_columns
+
+  for (column in covariate_columns) {
+    row <- dictionary[trimws(dictionary[["var_label5"]]) == column, , drop = FALSE]
+    if (nrow(row) != 1L) {
+      stop("Expected one dictionary row with var_label5 == ", column, ".")
+    }
+
+    candidates <- unique(trimws(unlist(
+      row[paste0("var_label", 0:5)],
+      use.names = FALSE
+    )))
+    candidates <- candidates[nzchar(candidates)]
+    match <- candidates[candidates %in% raw_names]
+    if (length(match) == 0L) {
+      stop("Could not resolve source column for covariate ", column, ".")
+    }
+    source_columns[[column]] <- match[[1]]
+  }
+
+  source_columns
+}
+
+build_covariates <- function(path, source_columns) {
+  raw <- utils::read.csv(
+    path,
+    check.names = FALSE,
+    stringsAsFactors = FALSE
+  )
+  required_raw <- c("date", "geography", "geography.code", unname(source_columns))
+  missing_raw <- setdiff(required_raw, names(raw))
+  if (length(missing_raw) > 0L) {
+    stop("Missing covariate source columns: ", paste(missing_raw, collapse = ", "))
+  }
+
+  out <- data.frame(
+    area = as.character(raw[["geography.code"]]),
+    name = as.character(raw[["geography"]]),
+    year = as.integer(raw[["date"]]),
+    stringsAsFactors = FALSE
+  )
+  for (column in covariate_columns) {
+    out[[column]] <- suppressWarnings(as.numeric(raw[[source_columns[[column]]]]))
+  }
   out <- out[order(out$area), , drop = FALSE]
   row.names(out) <- NULL
   out
@@ -300,6 +439,23 @@ packaged_metadata <- function(object_name, df, csv_path) {
     row_count = nrow(df),
     columns = as.list(column_types(df))
   )
+}
+
+covariate_dictionary_metadata <- function(dictionary, source_columns) {
+  out <- vector("list", length(covariate_columns))
+  names(out) <- covariate_columns
+
+  for (column in covariate_columns) {
+    row <- dictionary[trimws(dictionary[["var_label5"]]) == column, , drop = FALSE]
+    out[[column]] <- list(
+      source_column = unname(source_columns[[column]]),
+      dictionary_group = row[["group"]][[1]],
+      dictionary_label2 = row[["var_label2"]][[1]],
+      dictionary_label5 = column
+    )
+  }
+
+  out
 }
 
 mpd_raw <- utils::read.csv(
@@ -409,6 +565,60 @@ census_lad_OD_travel2work <- normalize_od(
 )
 validate_od(census_lad_OD_travel2work, "census_lad_OD_travel2work")
 
+covariate_dictionary <- read_covariate_dictionary(covariate_dictionary_path)
+lad_covariate_header <- names(utils::read.csv(
+  lad_covariate_source_path,
+  check.names = FALSE,
+  stringsAsFactors = FALSE,
+  nrows = 0
+))
+covariate_source_columns <- resolve_covariate_sources(
+  covariate_dictionary,
+  lad_covariate_header
+)
+msoa_covariates <- build_covariates(
+  msoa_covariate_source_path,
+  covariate_source_columns
+)
+validate_covariates(msoa_covariates, "msoa_covariates", "^[EW][0-9]{8}$")
+lad_covariates <- build_covariates(
+  lad_covariate_source_path,
+  covariate_source_columns
+)
+validate_covariates(lad_covariates, "lad_covariates", "^[EW][0-9]{8}$")
+
+missing_msoa_covariates <- setdiff(
+  unique(c(
+    msoa_OD_travel2work$origin,
+    msoa_OD_travel2work$destination,
+    census_msoa_OD_travel2work$origin,
+    census_msoa_OD_travel2work$destination
+  )),
+  msoa_covariates$area
+)
+if (length(missing_msoa_covariates) > 0L) {
+  stop(
+    "msoa_covariates is missing MSOA codes used by packaged OD assets: ",
+    paste(missing_msoa_covariates, collapse = ", ")
+  )
+}
+
+missing_lad_covariates <- setdiff(
+  unique(c(
+    lad_OD_travel2work$origin,
+    lad_OD_travel2work$destination,
+    census_lad_OD_travel2work$origin,
+    census_lad_OD_travel2work$destination
+  )),
+  lad_covariates$area
+)
+if (length(missing_lad_covariates) > 0L) {
+  stop(
+    "lad_covariates is missing LAD/LTLA codes used by packaged OD assets: ",
+    paste(missing_lad_covariates, collapse = ", ")
+  )
+}
+
 save(
   msoa_OD_travel2work,
   file = file.path(repo_root, "data", "msoa_OD_travel2work.rda"),
@@ -434,17 +644,31 @@ save(
   file = file.path(repo_root, "data", "lad_centroids.rda"),
   compress = "xz"
 )
+save(
+  msoa_covariates,
+  file = file.path(repo_root, "data", "msoa_covariates.rda"),
+  compress = "xz"
+)
+save(
+  lad_covariates,
+  file = file.path(repo_root, "data", "lad_covariates.rda"),
+  compress = "xz"
+)
 
 mpd_extdata_path <- file.path(repo_root, "inst", "extdata", "msoa_OD_travel2work.csv.gz")
 census_extdata_path <- file.path(repo_root, "inst", "extdata", "census_msoa_OD_travel2work.csv.gz")
 lad_mpd_extdata_path <- file.path(repo_root, "inst", "extdata", "lad_OD_travel2work.csv.gz")
 lad_census_extdata_path <- file.path(repo_root, "inst", "extdata", "census_lad_OD_travel2work.csv.gz")
 lad_centroids_extdata_path <- file.path(repo_root, "inst", "extdata", "lad_centroids.csv.gz")
+msoa_covariates_extdata_path <- file.path(repo_root, "inst", "extdata", "msoa_covariates.csv.gz")
+lad_covariates_extdata_path <- file.path(repo_root, "inst", "extdata", "lad_covariates.csv.gz")
 write_csv_gz(msoa_OD_travel2work, mpd_extdata_path)
 write_csv_gz(census_msoa_OD_travel2work, census_extdata_path)
 write_csv_gz(lad_OD_travel2work, lad_mpd_extdata_path)
 write_csv_gz(census_lad_OD_travel2work, lad_census_extdata_path)
 write_csv_gz(lad_centroids, lad_centroids_extdata_path)
+write_csv_gz(msoa_covariates, msoa_covariates_extdata_path)
+write_csv_gz(lad_covariates, lad_covariates_extdata_path)
 
 metadata <- list(
   package = "debiasRdata",
@@ -542,6 +766,58 @@ metadata <- list(
         "Kept only valid England/Wales local authority origin and destination codes.",
         "Removed missing OD identifiers and non-finite or negative flows.",
         "Aggregated duplicate origin-destination pairs by summed flow."
+      )
+    ),
+    msoa_covariates = list(
+      title = "Census 2021 MSOA covariates",
+      object_name = "msoa_covariates",
+      source_institution = "Office for National Statistics",
+      source_collection = "Census 2021 topic summaries",
+      source_record_url = census_topic_summary_url,
+      source_file_name = "combined-data-msoa.csv",
+      source_file_size_bytes = file_size(msoa_covariate_source_path),
+      source_sha256 = file_sha256(msoa_covariate_source_path),
+      dictionary_file_name = "dictionary.csv",
+      dictionary_file_size_bytes = file_size(covariate_dictionary_path),
+      dictionary_sha256 = file_sha256(covariate_dictionary_path),
+      source_license = "Open Government Licence v3.0",
+      source_license_url = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      covariates = covariate_dictionary_metadata(covariate_dictionary, covariate_source_columns),
+      packaged_metadata("msoa_covariates", msoa_covariates, msoa_covariates_extdata_path),
+      transformations = c(
+        "Read combined-data-msoa.csv from the local Census 2021 topic-summary covariate source.",
+        "Selected the requested covariates using dictionary.csv var_label5 names.",
+        "Renamed geography.code to area, geography to name, and date to year.",
+        "Kept per_ukborn, per_age_20.29, per_age_70plus, per_level4, per_hh_no_centralheat, per_NS_SeC_L13_routine, and rural_pct.",
+        "Renamed source column per_age_20-29 to label-5/R-facing name per_age_20.29.",
+        "Coerced year to integer and covariates to numeric percentages.",
+        "Validated unique MSOA area codes, non-missing identifiers, finite covariates, and coverage of packaged MSOA OD areas."
+      )
+    ),
+    lad_covariates = list(
+      title = "Census 2021 LAD covariates",
+      object_name = "lad_covariates",
+      source_institution = "Office for National Statistics",
+      source_collection = "Census 2021 topic summaries",
+      source_record_url = census_topic_summary_url,
+      source_file_name = "combined-data-lad.csv",
+      source_file_size_bytes = file_size(lad_covariate_source_path),
+      source_sha256 = file_sha256(lad_covariate_source_path),
+      dictionary_file_name = "dictionary.csv",
+      dictionary_file_size_bytes = file_size(covariate_dictionary_path),
+      dictionary_sha256 = file_sha256(covariate_dictionary_path),
+      source_license = "Open Government Licence v3.0",
+      source_license_url = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      covariates = covariate_dictionary_metadata(covariate_dictionary, covariate_source_columns),
+      packaged_metadata("lad_covariates", lad_covariates, lad_covariates_extdata_path),
+      transformations = c(
+        "Read combined-data-lad.csv from the local Census 2021 topic-summary covariate source.",
+        "Selected the requested covariates using dictionary.csv var_label5 names.",
+        "Renamed geography.code to area, geography to name, and date to year.",
+        "Kept per_ukborn, per_age_20.29, per_age_70plus, per_level4, per_hh_no_centralheat, per_NS_SeC_L13_routine, and rural_pct.",
+        "Renamed source column per_age_20-29 to label-5/R-facing name per_age_20.29.",
+        "Coerced year to integer and covariates to numeric percentages.",
+        "Validated unique LAD/LTLA area codes, non-missing identifiers, finite covariates, and coverage of packaged LAD/LTLA OD areas."
       )
     ),
     lad_centroids = list(

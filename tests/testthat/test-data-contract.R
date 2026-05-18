@@ -9,6 +9,16 @@ file_sha256 <- function(path) {
   unclass(as.character(openssl::sha256(connection)))
 }
 
+covariate_columns <- c(
+  "per_ukborn",
+  "per_age_20.29",
+  "per_age_70plus",
+  "per_level4",
+  "per_hh_no_centralheat",
+  "per_NS_SeC_L13_routine",
+  "rural_pct"
+)
+
 check_od_contract <- function(df, meta) {
   expect_s3_class(df, "data.frame")
   expect_named(df, c("origin", "destination", "flow"))
@@ -42,6 +52,26 @@ check_centroid_contract <- function(df, meta) {
   expect_false(any(duplicated(df$area)))
 }
 
+check_covariate_contract <- function(df, meta, area_regex) {
+  expect_s3_class(df, "data.frame")
+  expect_named(df, c("area", "name", "year", covariate_columns))
+  expect_type(df$area, "character")
+  expect_type(df$name, "character")
+  expect_type(df$year, "integer")
+  expect_false(anyNA(df$area))
+  expect_false(anyNA(df$name))
+  expect_false(anyNA(df$year))
+  expect_true(all(grepl(area_regex, df$area)))
+  expect_false(any(duplicated(df$area)))
+  for (column in covariate_columns) {
+    expect_type(df[[column]], "double")
+    expect_false(anyNA(df[[column]]))
+    expect_true(all(is.finite(df[[column]])))
+    expect_true(all(df[[column]] >= 0 & df[[column]] <= 100))
+  }
+  expect_equal(nrow(df), meta$row_count)
+}
+
 test_that("package data objects satisfy the debiasR contract", {
   check_od_contract(
     msoa_OD_travel2work,
@@ -63,10 +93,32 @@ test_that("package data objects satisfy the debiasR contract", {
     lad_centroids,
     metadata$datasets$lad_centroids
   )
+  check_covariate_contract(
+    msoa_covariates,
+    metadata$datasets$msoa_covariates,
+    "^[EW][0-9]{8}$"
+  )
+  check_covariate_contract(
+    lad_covariates,
+    metadata$datasets$lad_covariates,
+    "^[EW][0-9]{8}$"
+  )
   expect_true(all(unique(c(
     lad_OD_travel2work$origin,
     lad_OD_travel2work$destination
   )) %in% lad_centroids$area))
+  expect_true(all(unique(c(
+    msoa_OD_travel2work$origin,
+    msoa_OD_travel2work$destination,
+    census_msoa_OD_travel2work$origin,
+    census_msoa_OD_travel2work$destination
+  )) %in% msoa_covariates$area))
+  expect_true(all(unique(c(
+    lad_OD_travel2work$origin,
+    lad_OD_travel2work$destination,
+    census_lad_OD_travel2work$origin,
+    census_lad_OD_travel2work$destination
+  )) %in% lad_covariates$area))
 })
 
 test_that("installed normalized CSV assets match recorded metadata", {
@@ -75,12 +127,16 @@ test_that("installed normalized CSV assets match recorded metadata", {
   lad_mpd_path <- debiasRdata_path("lad_OD_travel2work")
   lad_census_path <- debiasRdata_path("census_lad_OD_travel2work")
   lad_centroids_path <- debiasRdata_path("lad_centroids")
+  msoa_covariates_path <- debiasRdata_path("msoa_covariates")
+  lad_covariates_path <- debiasRdata_path("lad_covariates")
 
   expect_true(file.exists(mpd_path))
   expect_true(file.exists(census_path))
   expect_true(file.exists(lad_mpd_path))
   expect_true(file.exists(lad_census_path))
   expect_true(file.exists(lad_centroids_path))
+  expect_true(file.exists(msoa_covariates_path))
+  expect_true(file.exists(lad_covariates_path))
   expect_equal(
     file_sha256(mpd_path),
     metadata$datasets$msoa_OD_travel2work$packaged_csv_sha256
@@ -100,6 +156,14 @@ test_that("installed normalized CSV assets match recorded metadata", {
   expect_equal(
     file_sha256(lad_centroids_path),
     metadata$datasets$lad_centroids$packaged_csv_sha256
+  )
+  expect_equal(
+    file_sha256(msoa_covariates_path),
+    metadata$datasets$msoa_covariates$packaged_csv_sha256
+  )
+  expect_equal(
+    file_sha256(lad_covariates_path),
+    metadata$datasets$lad_covariates$packaged_csv_sha256
   )
 })
 

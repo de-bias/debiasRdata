@@ -45,6 +45,9 @@ directly by `ODWP01EW_LTLA.csv`.
 lets `debiasR` compute selected-area LAD distances without packaging a full OD
 distance matrix.
 
+`msoa_covariates` and `lad_covariates` contain selected Census 2021
+topic-summary covariates for MSOA and LAD/LTLA areas.
+
 The four OD datasets use the same normalized schema:
 
 | Column | Type | Meaning |
@@ -52,6 +55,21 @@ The four OD datasets use the same normalized schema:
 | `origin` | character | Origin MSOA or LAD/LTLA code |
 | `destination` | character | Destination MSOA or LAD/LTLA code |
 | `flow` | numeric | Non-negative OD flow |
+
+The two covariate datasets use this schema:
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `area` | character | MSOA or LAD/LTLA code |
+| `name` | character | Area name |
+| `year` | integer | Census year |
+| `per_ukborn` | numeric | Percentage UK-born |
+| `per_age_20.29` | numeric | Percentage aged 20-29 |
+| `per_age_70plus` | numeric | Percentage aged 70 or over |
+| `per_level4` | numeric | Percentage with level 4 qualifications |
+| `per_hh_no_centralheat` | numeric | Percentage of households without central heating |
+| `per_NS_SeC_L13_routine` | numeric | Percentage in NS-SeC L13 routine occupations |
+| `rural_pct` | numeric | Percentage rural |
 
 ## Usage
 
@@ -63,6 +81,8 @@ head(census_msoa_OD_travel2work)
 head(lad_OD_travel2work)
 head(census_lad_OD_travel2work)
 head(lad_centroids)
+head(msoa_covariates)
+head(lad_covariates)
 ```
 
 `debiasR` consumes these objects conditionally:
@@ -83,6 +103,8 @@ debiasRdata_path("census_msoa_OD_travel2work")
 debiasRdata_path("lad_OD_travel2work")
 debiasRdata_path("census_lad_OD_travel2work")
 debiasRdata_path("lad_centroids")
+debiasRdata_path("msoa_covariates")
+debiasRdata_path("lad_covariates")
 ```
 
 The helper only locates installed files. It does not download data during
@@ -138,6 +160,19 @@ The LAD centroid table is derived from:
 - Packaged modifications: LAD code, LAD name, British National Grid easting /
   northing, and longitude / latitude fields were retained and renamed to
   `area`, `name`, `easting`, `northing`, `longitude`, and `latitude`.
+
+The covariate tables are derived from:
+
+- Collection: Census 2021 topic-summary inputs
+- Source files: `combined-data-msoa.csv`, `combined-data-lad.csv`, and
+  `dictionary.csv`
+- Source institution: Office for National Statistics
+- License: Open Government Licence v3.0,
+  <https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/>
+- Packaged modifications: `geography.code` was renamed to `area`, `geography`
+  to `name`, and `date` to `year`; the seven requested label-5 covariates were
+  retained; source column `per_age_20-29` was renamed to the label-5/R-facing
+  name `per_age_20.29`.
 
 Build metadata, checksums, row counts, and transformation notes are recorded in
 `inst/metadata/source-metadata.json`.
