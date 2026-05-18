@@ -5,7 +5,8 @@
 #' with the package.
 #'
 #' @param name Character scalar naming a known packaged asset. Accepted values
-#'   are `"msoa_OD_travel2work"` and `"census_msoa_OD_travel2work"`.
+#'   are `"msoa_OD_travel2work"`, `"census_msoa_OD_travel2work"`,
+#'   `"OD_travel2work"`, and `"census_OD_travel2work"`.
 #'
 #' @return A character scalar containing the installed file path.
 #' @export
@@ -15,7 +16,9 @@
 debiasRdata_path <- function(name) {
   known_assets <- c(
     msoa_OD_travel2work = "msoa_OD_travel2work.csv.gz",
-    census_msoa_OD_travel2work = "census_msoa_OD_travel2work.csv.gz"
+    census_msoa_OD_travel2work = "census_msoa_OD_travel2work.csv.gz",
+    OD_travel2work = "OD_travel2work.csv.gz",
+    census_OD_travel2work = "census_OD_travel2work.csv.gz"
   )
 
   if (!is.character(name) || length(name) != 1L || is.na(name) || !nzchar(name)) {

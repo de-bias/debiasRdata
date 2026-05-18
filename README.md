@@ -25,12 +25,21 @@ travel-to-work OD flows from Zenodo record
 `census_msoa_OD_travel2work` contains the matching Census 2021 `ODWP01EW` MSOA
 workplace-flow benchmark from the Office for National Statistics via Nomis.
 
-Both datasets use the same normalized schema:
+`OD_travel2work` contains the same observed mobile-phone-derived flows
+aggregated to LAD22 origin-destination pairs with the ONS
+`OA_to_LSOA_to_MSOA_to_LAD_Dec_2021_EW_V3.csv` lookup.
+
+`census_OD_travel2work` contains the Census 2021 `ODWP01EW` LTLA workplace-flow
+benchmark. The observed LAD aggregate uses `LAD22CD` from the ONS lookup; the
+Census LAD/LTLA benchmark uses the authority codes supplied directly by
+`ODWP01EW_LTLA.csv`.
+
+All four datasets use the same normalized schema:
 
 | Column | Type | Meaning |
 | --- | --- | --- |
-| `origin` | character | Origin MSOA code |
-| `destination` | character | Destination MSOA code |
+| `origin` | character | Origin MSOA or LAD code |
+| `destination` | character | Destination MSOA or LAD code |
 | `flow` | numeric | Non-negative OD flow |
 
 ## Usage
@@ -40,6 +49,8 @@ library(debiasRdata)
 
 head(msoa_OD_travel2work)
 head(census_msoa_OD_travel2work)
+head(OD_travel2work)
+head(census_OD_travel2work)
 ```
 
 `debiasR` consumes these objects conditionally:
@@ -57,6 +68,8 @@ be located with:
 ```r
 debiasRdata_path("msoa_OD_travel2work")
 debiasRdata_path("census_msoa_OD_travel2work")
+debiasRdata_path("OD_travel2work")
+debiasRdata_path("census_OD_travel2work")
 ```
 
 The helper only locates installed files. It does not download data during
@@ -84,6 +97,11 @@ The Census benchmark is derived from:
 - Packaged modifications: rows were filtered to people working in the UK but
   not working at or from home; non-MSOA destination codes were removed; columns
   were normalized to `origin`, `destination`, and `flow`.
+
+The LAD-level observed table is derived from the Zenodo MSOA travel-to-work
+table using the ONS `OA_to_LSOA_to_MSOA_to_LAD_Dec_2021_EW_V3.csv` lookup.
+The LAD-level Census benchmark is derived directly from `ODWP01EW_LTLA.csv` in
+the same Nomis Census 2021 origin-destination zip.
 
 Build metadata, checksums, row counts, and transformation notes are recorded in
 `inst/metadata/source-metadata.json`.
