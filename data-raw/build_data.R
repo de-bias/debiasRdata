@@ -24,6 +24,21 @@ zenodo_download_url <- paste0(
 
 nomis_source_url <- "https://www.nomisweb.co.uk/sources/census_2021_od"
 nomis_download_url <- "https://www.nomisweb.co.uk/output/census/2021/odwp01ew.zip"
+local_census_root <- "/Volumes/DEBIAS/data/inputs/census/odwp01ew"
+local_lookup_root <- "/Volumes/DEBIAS/data/inputs/geographies/lookup21ew"
+local_boundary_root <- "/Volumes/DEBIAS/data/inputs/geographies/boundaries"
+oa_msoa_lad_lookup_url <- paste0(
+  "https://open-geography-portalx-ons.hub.arcgis.com/api/download/v1/items/",
+  "b9ca90c10aaa4b8d9791e9859a38ca67/csv?layers=0"
+)
+oa_msoa_lad_lookup_record_url <- paste0(
+  "https://www.data.gov.uk/dataset/",
+  "output-area-2021-to-lsoa-to-msoa-to-lad-december-2021-exact-fit-lookup-in-ew-v3"
+)
+lad_boundary_record_url <- paste0(
+  "https://www.data.gov.uk/dataset/",
+  "local-authority-districts-december-2021-gb-bfc"
+)
 
 find_first_existing <- function(paths) {
   paths <- normalizePath(paths, mustWork = FALSE)
@@ -44,14 +59,47 @@ if (is.null(mpd_source_path)) {
   utils::download.file(zenodo_download_url, mpd_source_path, mode = "wb", quiet = FALSE)
 }
 
-census_zip_path <- find_first_existing(c(
-  file.path(repo_root, "data-raw", "source", "odwp01ew.zip")
+census_msoa_source_path <- find_first_existing(c(
+  file.path(local_census_root, "ODWP01EW_MSOA.csv"),
+  file.path(repo_root, "data-raw", "source", "ODWP01EW_MSOA.csv")
 ))
 
-if (is.null(census_zip_path)) {
-  census_zip_path <- file.path(repo_root, "data-raw", "source", "odwp01ew.zip")
-  utils::download.file(nomis_download_url, census_zip_path, mode = "wb", quiet = FALSE)
+census_lad_source_path <- find_first_existing(c(
+  file.path(local_census_root, "ODWP01EW_LTLA.csv"),
+  file.path(repo_root, "data-raw", "source", "ODWP01EW_LTLA.csv")
+))
+
+census_zip_path <- NULL
+if (is.null(census_msoa_source_path) || is.null(census_lad_source_path)) {
+  census_zip_path <- find_first_existing(c(
+    file.path(repo_root, "data-raw", "source", "odwp01ew.zip")
+  ))
+
+  if (is.null(census_zip_path)) {
+    census_zip_path <- file.path(repo_root, "data-raw", "source", "odwp01ew.zip")
+    utils::download.file(nomis_download_url, census_zip_path, mode = "wb", quiet = FALSE)
+  }
 }
+
+lookup_path <- find_first_existing(c(
+  file.path(local_lookup_root, "OA_to_LSOA_to_MSOA_to_LAD_Dec_2021_EW_V3.csv"),
+  file.path(repo_root, "data-raw", "source", "OA_to_LSOA_to_MSOA_to_LAD_Dec_2021_EW_V3.csv")
+))
+
+if (is.null(lookup_path)) {
+  lookup_path <- file.path(
+    repo_root,
+    "data-raw",
+    "source",
+    "OA_to_LSOA_to_MSOA_to_LAD_Dec_2021_EW_V3.csv"
+  )
+  utils::download.file(oa_msoa_lad_lookup_url, lookup_path, mode = "wb", quiet = FALSE)
+}
+
+lad_boundary_path <- find_first_existing(c(
+  file.path(local_boundary_root, "LAD_Dec_2021_GB_BFC_2022.gpkg"),
+  file.path(repo_root, "data-raw", "source", "LAD_Dec_2021_GB_BFC_2022.gpkg")
+))
 
 normalize_od <- function(df, origin_col, destination_col, flow_col) {
   out <- data.frame(
@@ -99,6 +147,89 @@ validate_od <- function(df, name) {
   invisible(TRUE)
 }
 
+validate_centroids <- function(df, name) {
+  required <- c("area", "name", "easting", "northing", "longitude", "latitude")
+  if (!identical(names(df), required)) {
+    stop(name, " must have columns: ", paste(required, collapse = ", "))
+  }
+  if (!is.character(df$area) || !is.character(df$name)) {
+    stop(name, "$area and $name must be character.")
+  }
+  numeric_cols <- c("easting", "northing", "longitude", "latitude")
+  if (!all(vapply(df[numeric_cols], is.numeric, logical(1)))) {
+    stop(name, " coordinate columns must be numeric.")
+  }
+  if (anyNA(df$area) || anyNA(df$name)) {
+    stop(name, " must not contain missing area identifiers or names.")
+  }
+  if (any(!is.finite(as.matrix(df[numeric_cols])))) {
+    stop(name, " coordinate columns must be finite.")
+  }
+  if (anyDuplicated(df$area) > 0L) {
+    stop(name, " must not contain duplicate area codes.")
+  }
+  invisible(TRUE)
+}
+
+build_lad_od_from_msoa <- function(df, lookup) {
+  od <- data.frame(
+    origin_msoa = as.character(df[["MSOA21CD_home"]]),
+    destination_msoa = as.character(df[["MSOA21CD_work"]]),
+    flow = suppressWarnings(as.numeric(df[["count"]])),
+    stringsAsFactors = FALSE
+  )
+  od <- od[!is.na(od$origin_msoa) & !is.na(od$destination_msoa), , drop = FALSE]
+  od <- od[is.finite(od$flow) & od$flow >= 0, , drop = FALSE]
+
+  origin_lookup <- lookup
+  names(origin_lookup) <- c("origin_msoa", "origin")
+  destination_lookup <- lookup
+  names(destination_lookup) <- c("destination_msoa", "destination")
+
+  n_before <- nrow(od)
+  od <- merge(od, origin_lookup, by = "origin_msoa", all.x = TRUE, sort = FALSE)
+  od <- merge(od, destination_lookup, by = "destination_msoa", all.x = TRUE, sort = FALSE)
+  if (nrow(od) != n_before || anyNA(od$origin) || anyNA(od$destination)) {
+    stop("All MPD MSOA OD pairs must map to LAD22CD origin and destination codes.")
+  }
+
+  out <- stats::aggregate(flow ~ origin + destination, od, sum)
+  out <- out[out$flow > 0, , drop = FALSE]
+  out <- out[order(out$origin, out$destination), , drop = FALSE]
+  row.names(out) <- NULL
+  out
+}
+
+build_lad_centroids <- function(path) {
+  if (is.null(path)) {
+    stop(
+      "LAD centroid build requires LAD_Dec_2021_GB_BFC_2022.gpkg under ",
+      local_boundary_root,
+      " or data-raw/source."
+    )
+  }
+  if (!requireNamespace("sf", quietly = TRUE)) {
+    stop("The sf package is required to build lad_centroids.")
+  }
+
+  raw <- sf::st_read(path, layer = "LAD_DEC_2021_GB_BFC", quiet = TRUE)
+  raw <- sf::st_drop_geometry(raw)
+
+  out <- data.frame(
+    area = as.character(raw[["LAD21CD"]]),
+    name = as.character(raw[["LAD21NM"]]),
+    easting = suppressWarnings(as.numeric(raw[["BNG_E"]])),
+    northing = suppressWarnings(as.numeric(raw[["BNG_N"]])),
+    longitude = suppressWarnings(as.numeric(raw[["LONG"]])),
+    latitude = suppressWarnings(as.numeric(raw[["LAT"]])),
+    stringsAsFactors = FALSE
+  )
+  out <- out[grepl("^[A-Z][0-9]{8}$", out$area), , drop = FALSE]
+  out <- out[order(out$area), , drop = FALSE]
+  row.names(out) <- NULL
+  out
+}
+
 write_csv_gz <- function(df, path) {
   connection <- gzfile(path, open = "wt")
   on.exit(close(connection), add = TRUE)
@@ -122,11 +253,84 @@ column_types <- function(df) {
   vapply(df, function(x) class(x)[[1]], character(1))
 }
 
+read_csv_or_zip_member <- function(path, zip_path, member, col_classes) {
+  connection <- if (!is.null(path)) {
+    path
+  } else {
+    unz(zip_path, member)
+  }
+  utils::read.csv(
+    connection,
+    check.names = FALSE,
+    stringsAsFactors = FALSE,
+    colClasses = col_classes
+  )
+}
+
+source_file_metadata <- function(path, zip_path, zip_member) {
+  if (!is.null(path)) {
+    return(list(
+      source_file_name = basename(path),
+      source_file_size_bytes = file_size(path),
+      source_sha256 = file_sha256(path),
+      source_access_note = paste(
+        "Build used a local copy when present; official source is recorded in",
+        "source_download_url."
+      )
+    ))
+  }
+
+  list(
+    source_file_name = zip_member,
+    source_zip_file_name = basename(zip_path),
+    source_zip_size_bytes = file_size(zip_path),
+    source_zip_sha256 = file_sha256(zip_path)
+  )
+}
+
+packaged_metadata <- function(object_name, df, csv_path) {
+  rda_path <- file.path(repo_root, "data", paste0(object_name, ".rda"))
+  list(
+    packaged_csv_file = file.path("inst", "extdata", basename(csv_path)),
+    packaged_csv_size_bytes = file_size(csv_path),
+    packaged_csv_sha256 = file_sha256(csv_path),
+    packaged_rda_file = file.path("data", paste0(object_name, ".rda")),
+    packaged_rda_size_bytes = file_size(rda_path),
+    packaged_rda_sha256 = file_sha256(rda_path),
+    row_count = nrow(df),
+    columns = as.list(column_types(df))
+  )
+}
+
 mpd_raw <- utils::read.csv(
   mpd_source_path,
   check.names = FALSE,
   stringsAsFactors = FALSE
 )
+
+lookup_raw <- utils::read.csv(
+  lookup_path,
+  check.names = FALSE,
+  stringsAsFactors = FALSE,
+  colClasses = c(
+    "NULL",
+    "NULL",
+    "NULL",
+    "NULL",
+    "character",
+    "NULL",
+    "NULL",
+    "character",
+    "NULL",
+    "NULL",
+    "NULL"
+  )
+)
+msoa_to_lad <- unique(lookup_raw[c("MSOA21CD", "LAD22CD")])
+if (anyDuplicated(msoa_to_lad$MSOA21CD) > 0L) {
+  stop("Expected one LAD22CD mapping for each MSOA21CD.")
+}
+
 msoa_OD_travel2work <- normalize_od(
   mpd_raw,
   origin_col = "MSOA21CD_home",
@@ -135,11 +339,25 @@ msoa_OD_travel2work <- normalize_od(
 )
 validate_od(msoa_OD_travel2work, "msoa_OD_travel2work")
 
-census_raw <- utils::read.csv(
-  unz(census_zip_path, "ODWP01EW_MSOA.csv"),
-  check.names = FALSE,
-  stringsAsFactors = FALSE,
-  colClasses = c(
+lad_OD_travel2work <- build_lad_od_from_msoa(mpd_raw, msoa_to_lad)
+validate_od(lad_OD_travel2work, "lad_OD_travel2work")
+
+lad_centroids <- build_lad_centroids(lad_boundary_path)
+validate_centroids(lad_centroids, "lad_centroids")
+lad_area_codes <- unique(c(lad_OD_travel2work$origin, lad_OD_travel2work$destination))
+missing_lad_centroids <- setdiff(lad_area_codes, lad_centroids$area)
+if (length(missing_lad_centroids) > 0L) {
+  stop(
+    "lad_centroids is missing LAD codes used by lad_OD_travel2work: ",
+    paste(missing_lad_centroids, collapse = ", ")
+  )
+}
+
+census_raw <- read_csv_or_zip_member(
+  path = census_msoa_source_path,
+  zip_path = census_zip_path,
+  member = "ODWP01EW_MSOA.csv",
+  col_classes = c(
     "character",
     "NULL",
     "character",
@@ -163,6 +381,34 @@ census_msoa_OD_travel2work <- normalize_od(
 )
 validate_od(census_msoa_OD_travel2work, "census_msoa_OD_travel2work")
 
+census_lad_raw <- read_csv_or_zip_member(
+  path = census_lad_source_path,
+  zip_path = census_zip_path,
+  member = "ODWP01EW_LTLA.csv",
+  col_classes = c(
+    "character",
+    "NULL",
+    "character",
+    "NULL",
+    "integer",
+    "NULL",
+    "numeric"
+  )
+)
+census_lad_raw <- census_lad_raw[
+  census_lad_raw[["Place of work indicator (4 categories) code"]] == 3L &
+    !is.na(census_lad_raw[["Place of work indicator (4 categories) code"]]),
+  ,
+  drop = FALSE
+]
+census_lad_OD_travel2work <- normalize_od(
+  census_lad_raw,
+  origin_col = "Lower tier local authorities code",
+  destination_col = "LTLA of workplace code",
+  flow_col = "Count"
+)
+validate_od(census_lad_OD_travel2work, "census_lad_OD_travel2work")
+
 save(
   msoa_OD_travel2work,
   file = file.path(repo_root, "data", "msoa_OD_travel2work.rda"),
@@ -173,11 +419,32 @@ save(
   file = file.path(repo_root, "data", "census_msoa_OD_travel2work.rda"),
   compress = "xz"
 )
+save(
+  lad_OD_travel2work,
+  file = file.path(repo_root, "data", "lad_OD_travel2work.rda"),
+  compress = "xz"
+)
+save(
+  census_lad_OD_travel2work,
+  file = file.path(repo_root, "data", "census_lad_OD_travel2work.rda"),
+  compress = "xz"
+)
+save(
+  lad_centroids,
+  file = file.path(repo_root, "data", "lad_centroids.rda"),
+  compress = "xz"
+)
 
 mpd_extdata_path <- file.path(repo_root, "inst", "extdata", "msoa_OD_travel2work.csv.gz")
 census_extdata_path <- file.path(repo_root, "inst", "extdata", "census_msoa_OD_travel2work.csv.gz")
+lad_mpd_extdata_path <- file.path(repo_root, "inst", "extdata", "lad_OD_travel2work.csv.gz")
+lad_census_extdata_path <- file.path(repo_root, "inst", "extdata", "census_lad_OD_travel2work.csv.gz")
+lad_centroids_extdata_path <- file.path(repo_root, "inst", "extdata", "lad_centroids.csv.gz")
 write_csv_gz(msoa_OD_travel2work, mpd_extdata_path)
 write_csv_gz(census_msoa_OD_travel2work, census_extdata_path)
+write_csv_gz(lad_OD_travel2work, lad_mpd_extdata_path)
+write_csv_gz(census_lad_OD_travel2work, lad_census_extdata_path)
+write_csv_gz(lad_centroids, lad_centroids_extdata_path)
 
 metadata <- list(
   package = "debiasRdata",
@@ -195,14 +462,7 @@ metadata <- list(
       source_sha256 = file_sha256(mpd_source_path),
       source_license = "CC BY 4.0",
       source_license_url = "https://creativecommons.org/licenses/by/4.0/",
-      packaged_csv_file = "inst/extdata/msoa_OD_travel2work.csv.gz",
-      packaged_csv_size_bytes = file_size(mpd_extdata_path),
-      packaged_csv_sha256 = file_sha256(mpd_extdata_path),
-      packaged_rda_file = "data/msoa_OD_travel2work.rda",
-      packaged_rda_size_bytes = file_size(file.path(repo_root, "data", "msoa_OD_travel2work.rda")),
-      packaged_rda_sha256 = file_sha256(file.path(repo_root, "data", "msoa_OD_travel2work.rda")),
-      row_count = nrow(msoa_OD_travel2work),
-      columns = as.list(column_types(msoa_OD_travel2work)),
+      packaged_metadata("msoa_OD_travel2work", msoa_OD_travel2work, mpd_extdata_path),
       transformations = c(
         "Renamed MSOA21CD_home to origin.",
         "Renamed MSOA21CD_work to destination.",
@@ -220,21 +480,12 @@ metadata <- list(
       source_table = "ODWP01EW",
       source_record_url = nomis_source_url,
       source_download_url = nomis_download_url,
-      source_file_name = "ODWP01EW_MSOA.csv inside odwp01ew.zip",
-      source_zip_size_bytes = file_size(census_zip_path),
-      source_zip_sha256 = file_sha256(census_zip_path),
+      source_file_metadata(census_msoa_source_path, census_zip_path, "ODWP01EW_MSOA.csv"),
       source_license = "Open Government Licence v3.0",
       source_license_url = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
-      packaged_csv_file = "inst/extdata/census_msoa_OD_travel2work.csv.gz",
-      packaged_csv_size_bytes = file_size(census_extdata_path),
-      packaged_csv_sha256 = file_sha256(census_extdata_path),
-      packaged_rda_file = "data/census_msoa_OD_travel2work.rda",
-      packaged_rda_size_bytes = file_size(file.path(repo_root, "data", "census_msoa_OD_travel2work.rda")),
-      packaged_rda_sha256 = file_sha256(file.path(repo_root, "data", "census_msoa_OD_travel2work.rda")),
-      row_count = nrow(census_msoa_OD_travel2work),
-      columns = as.list(column_types(census_msoa_OD_travel2work)),
+      packaged_metadata("census_msoa_OD_travel2work", census_msoa_OD_travel2work, census_extdata_path),
       transformations = c(
-        "Read ODWP01EW_MSOA.csv from the official Nomis ODWP01EW zip.",
+        "Read ODWP01EW_MSOA.csv from the local Census source if present, otherwise from the official Nomis ODWP01EW zip.",
         "Filtered to Place of work indicator (4 categories) code == 3.",
         "Renamed Middle layer Super Output Areas code to origin.",
         "Renamed MSOA of workplace code to destination.",
@@ -243,13 +494,82 @@ metadata <- list(
         "Removed missing OD identifiers and non-finite or negative flows.",
         "Aggregated duplicate origin-destination pairs by summed flow."
       )
+    ),
+    lad_OD_travel2work = list(
+      title = "Mobile-phone-derived LAD travel-to-work OD flows",
+      object_name = "lad_OD_travel2work",
+      source_record_url = zenodo_record_url,
+      source_download_url = zenodo_download_url,
+      source_doi = zenodo_doi,
+      source_file_name = "msoa_OD_travel2work.csv.gz",
+      source_file_size_bytes = file_size(mpd_source_path),
+      source_sha256 = file_sha256(mpd_source_path),
+      source_license = "CC BY 4.0",
+      source_license_url = "https://creativecommons.org/licenses/by/4.0/",
+      lookup_record_url = oa_msoa_lad_lookup_record_url,
+      lookup_download_url = oa_msoa_lad_lookup_url,
+      lookup_file_name = basename(lookup_path),
+      lookup_file_size_bytes = file_size(lookup_path),
+      lookup_sha256 = file_sha256(lookup_path),
+      lookup_license = "Open Government Licence v3.0",
+      lookup_license_url = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      packaged_metadata("lad_OD_travel2work", lad_OD_travel2work, lad_mpd_extdata_path),
+      transformations = c(
+        "Mapped MSOA21CD_home to LAD22CD origin using the ONS OA-LSOA-MSOA-LAD exact-fit lookup.",
+        "Mapped MSOA21CD_work to LAD22CD destination using the same lookup.",
+        "Renamed count to flow and coerced to numeric.",
+        "Removed missing OD identifiers and non-finite or negative flows.",
+        "Aggregated origin-destination LAD pairs by summed flow."
+      )
+    ),
+    census_lad_OD_travel2work = list(
+      title = "Census 2021 benchmark LAD/LTLA travel-to-work OD flows",
+      object_name = "census_lad_OD_travel2work",
+      source_institution = "Office for National Statistics via Nomis",
+      source_table = "ODWP01EW",
+      source_record_url = nomis_source_url,
+      source_download_url = nomis_download_url,
+      source_file_metadata(census_lad_source_path, census_zip_path, "ODWP01EW_LTLA.csv"),
+      source_license = "Open Government Licence v3.0",
+      source_license_url = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      packaged_metadata("census_lad_OD_travel2work", census_lad_OD_travel2work, lad_census_extdata_path),
+      transformations = c(
+        "Read ODWP01EW_LTLA.csv from the local Census source if present, otherwise from the official Nomis ODWP01EW zip.",
+        "Filtered to Place of work indicator (4 categories) code == 3.",
+        "Renamed Lower tier local authorities code to origin.",
+        "Renamed LTLA of workplace code to destination.",
+        "Renamed Count to flow and coerced to numeric.",
+        "Kept only valid England/Wales local authority origin and destination codes.",
+        "Removed missing OD identifiers and non-finite or negative flows.",
+        "Aggregated duplicate origin-destination pairs by summed flow."
+      )
+    ),
+    lad_centroids = list(
+      title = "LAD centroid coordinates",
+      object_name = "lad_centroids",
+      source_institution = "Office for National Statistics",
+      source_record_url = lad_boundary_record_url,
+      source_file_name = "LAD_Dec_2021_GB_BFC_2022.gpkg",
+      source_file_size_bytes = file_size(lad_boundary_path),
+      source_sha256 = file_sha256(lad_boundary_path),
+      source_license = "Open Government Licence v3.0",
+      source_license_url = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      packaged_metadata("lad_centroids", lad_centroids, lad_centroids_extdata_path),
+      transformations = c(
+        "Read LAD_DEC_2021_GB_BFC from the ONS LAD December 2021 GB boundary GeoPackage.",
+        "Kept LAD21CD, LAD21NM, BNG_E, BNG_N, LONG, and LAT.",
+        "Renamed LAD21CD to area and LAD21NM to name.",
+        "Renamed BNG_E and BNG_N to easting and northing.",
+        "Renamed LONG and LAT to longitude and latitude.",
+        "Validated unique area identifiers and finite coordinate values."
+      )
     )
   ),
   planned_assets = list(
-    msoa_OD_distance = list(
-      status = "planned",
+    lad_OD_distance = list(
+      status = "not packaged",
       included = FALSE,
-      reason = "No real MSOA OD distance table was found locally; no synthetic table was created.",
+      reason = "A full LAD OD distance table is not packaged because debiasR can compute selected-area distances from lad_centroids.",
       required_schema = list(
         origin = "character",
         destination = "character",
@@ -262,6 +582,33 @@ metadata <- list(
 if (!requireNamespace("jsonlite", quietly = TRUE)) {
   stop("The jsonlite package is required to write metadata.")
 }
+
+flatten_unnamed_lists <- function(x) {
+  if (!is.list(x)) {
+    return(x)
+  }
+
+  out <- list()
+  names_x <- names(x)
+  if (is.null(names_x)) {
+    names_x <- rep("", length(x))
+  }
+
+  for (i in seq_along(x)) {
+    value <- flatten_unnamed_lists(x[[i]])
+    name <- names_x[[i]]
+
+    if (!nzchar(name) && is.list(value)) {
+      out <- c(out, value)
+    } else {
+      out[[name]] <- value
+    }
+  }
+
+  out
+}
+
+metadata <- flatten_unnamed_lists(metadata)
 
 jsonlite::write_json(
   metadata,

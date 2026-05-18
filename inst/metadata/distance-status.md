@@ -1,13 +1,15 @@
-# msoa_OD_distance status
+# Distance status
 
-`msoa_OD_distance` is planned but is not currently included in `debiasRdata`.
+Full origin-destination distance tables are not currently included in
+`debiasRdata`.
 
-During the package setup, no real MSOA origin-destination distance table was
-found in the existing `debiasR` repository or local project data folders. No
-synthetic or placeholder distance table has been created.
+For LAD-level examples, `debiasRdata` now supplies `lad_centroids`, a real ONS
+coordinate table for LAD December 2021 areas. `debiasR` can compute selected
+LAD origin-destination distances from these centroids at example-load time.
 
-`debiasR` empirical Bayesian rendering should remain gated until a real table
-with this schema is available:
+No synthetic or placeholder full OD distance table has been created.
+
+A future full distance table, if needed, should use this schema:
 
 - `origin`: character
 - `destination`: character

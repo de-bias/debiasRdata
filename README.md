@@ -1,7 +1,7 @@
 # debiasRdata
 
 `debiasRdata` is the optional empirical data companion package for
-[`debiasR`](https://github.com/de-bias/debiasR). It keeps empirical MSOA
+[`debiasR`](https://github.com/de-bias/debiasR). It keeps empirical
 travel-to-work data out of the main methods package, so `debiasR` can stay
 small, method-focused, and CRAN-friendly.
 
@@ -16,7 +16,14 @@ Authorized users can install the package from GitHub:
 remotes::install_github("de-bias/debiasRdata")
 ```
 
+The repository is private while the package is being reviewed. Collaborators
+need access to the `de-bias` GitHub organization or a GitHub personal access
+token available to R through `GITHUB_PAT`.
+
 ## Included datasets
+
+Dataset names identify the geography explicitly: `msoa_...` for MSOA assets and
+`lad_...` for LAD/LTLA assets, with a `census_` prefix for Census benchmarks.
 
 `msoa_OD_travel2work` contains observed mobile-phone-derived MSOA
 travel-to-work OD flows from Zenodo record
@@ -25,12 +32,25 @@ travel-to-work OD flows from Zenodo record
 `census_msoa_OD_travel2work` contains the matching Census 2021 `ODWP01EW` MSOA
 workplace-flow benchmark from the Office for National Statistics via Nomis.
 
-Both datasets use the same normalized schema:
+`lad_OD_travel2work` contains the same observed mobile-phone-derived flows
+aggregated to LAD22 origin-destination pairs with the ONS
+`OA_to_LSOA_to_MSOA_to_LAD_Dec_2021_EW_V3.csv` lookup.
+
+`census_lad_OD_travel2work` contains the Census 2021 `ODWP01EW` LTLA
+workplace-flow benchmark. The observed LAD aggregate uses `LAD22CD` from the
+ONS lookup; the Census LAD/LTLA benchmark uses the authority codes supplied
+directly by `ODWP01EW_LTLA.csv`.
+
+`lad_centroids` contains ONS LAD December 2021 representative coordinates. It
+lets `debiasR` compute selected-area LAD distances without packaging a full OD
+distance matrix.
+
+The four OD datasets use the same normalized schema:
 
 | Column | Type | Meaning |
 | --- | --- | --- |
-| `origin` | character | Origin MSOA code |
-| `destination` | character | Destination MSOA code |
+| `origin` | character | Origin MSOA or LAD/LTLA code |
+| `destination` | character | Destination MSOA or LAD/LTLA code |
 | `flow` | numeric | Non-negative OD flow |
 
 ## Usage
@@ -40,6 +60,9 @@ library(debiasRdata)
 
 head(msoa_OD_travel2work)
 head(census_msoa_OD_travel2work)
+head(lad_OD_travel2work)
+head(census_lad_OD_travel2work)
+head(lad_centroids)
 ```
 
 `debiasR` consumes these objects conditionally:
@@ -57,6 +80,9 @@ be located with:
 ```r
 debiasRdata_path("msoa_OD_travel2work")
 debiasRdata_path("census_msoa_OD_travel2work")
+debiasRdata_path("lad_OD_travel2work")
+debiasRdata_path("census_lad_OD_travel2work")
+debiasRdata_path("lad_centroids")
 ```
 
 The helper only locates installed files. It does not download data during
@@ -75,7 +101,7 @@ The mobile-phone-derived table is derived from:
   and `flow`; county columns were removed; OD pairs were validated and
   aggregated where needed.
 
-The Census benchmark is derived from:
+The MSOA Census benchmark is derived from:
 
 - Table: Census 2021 `ODWP01EW`, MSOA workplace-flow origin-destination table
 - Source institution: Office for National Statistics, accessed via Nomis
@@ -85,12 +111,40 @@ The Census benchmark is derived from:
   not working at or from home; non-MSOA destination codes were removed; columns
   were normalized to `origin`, `destination`, and `flow`.
 
+The LAD-level observed table is derived from the Zenodo MSOA travel-to-work
+table using the ONS `OA_to_LSOA_to_MSOA_to_LAD_Dec_2021_EW_V3.csv` lookup. The
+lookup is published by ONS under the Open Government Licence v3.0.
+
+The LAD/LTLA Census benchmark is derived from:
+
+- Table: Census 2021 `ODWP01EW`, LTLA workplace-flow origin-destination table
+- Source file: `ODWP01EW_LTLA.csv` in the Nomis Census 2021 origin-destination
+  zip
+- Source institution: Office for National Statistics, accessed via Nomis
+- License: Open Government Licence v3.0,
+  <https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/>
+- Packaged modifications: rows were filtered to people working in the UK but
+  not working at or from home; columns were normalized to `origin`,
+  `destination`, and `flow`; valid England/Wales local authority codes were
+  retained.
+
+The LAD centroid table is derived from:
+
+- Boundary: ONS Local Authority Districts December 2021 GB boundary file
+  `LAD_Dec_2021_GB_BFC_2022.gpkg`
+- Source institution: Office for National Statistics
+- License: Open Government Licence v3.0,
+  <https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/>
+- Packaged modifications: LAD code, LAD name, British National Grid easting /
+  northing, and longitude / latitude fields were retained and renamed to
+  `area`, `name`, `easting`, `northing`, `longitude`, and `latitude`.
+
 Build metadata, checksums, row counts, and transformation notes are recorded in
 `inst/metadata/source-metadata.json`.
 
 ## Planned data
 
-`msoa_OD_distance` is planned for future empirical Bayesian examples. No real
-MSOA OD distance table was found during this setup, and no synthetic distance
-table has been created. Empirical Bayesian rendering in `debiasR` remains gated
-until a real distance input is available.
+Full OD distance tables are not packaged. For LAD examples, `debiasR` computes
+selected-area distances from `lad_centroids`. For MSOA examples, a real
+`msoa_OD_distance` or `msoa_centroids` asset would still need to be added before
+distance-aware empirical Bayesian rendering.

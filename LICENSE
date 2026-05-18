@@ -1,11 +1,13 @@
-The debiasRdata package is distributed under the Creative Commons Attribution
-4.0 International License (CC BY 4.0).
+debiasRdata redistributes documented data assets under source-specific
+licenses:
 
-License text:
-https://creativecommons.org/licenses/by/4.0/legalcode
+- Zenodo mobile-phone-derived travel-to-work data:
+  Creative Commons Attribution 4.0 International (CC BY 4.0).
+  https://creativecommons.org/licenses/by/4.0/legalcode
 
-Human-readable license summary:
-https://creativecommons.org/licenses/by/4.0/
+- Office for National Statistics Census, lookup, and boundary assets:
+  Open Government Licence v3.0.
+  https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
 
 Attribution is required for redistributed and modified data. See README.md,
 inst/CITATION, and inst/metadata/source-metadata.json for source-specific

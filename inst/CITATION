@@ -6,7 +6,7 @@ bibentry(
     person("Carmen", "Cabrera")
   ),
   year = "2026",
-  note = "R package version 0.0.0.9000",
+  note = "R package version 0.0.0.9002",
   url = "https://github.com/de-bias/debiasRdata"
 )
 
@@ -27,4 +27,22 @@ bibentry(
   year = "2023",
   url = "https://www.nomisweb.co.uk/sources/census_2021_od",
   note = "Accessed via Nomis; licensed under the Open Government Licence v3.0"
+)
+
+bibentry(
+  bibtype = "Misc",
+  title = "Output Area (2021) to LSOA to MSOA to LAD (December 2021) Exact Fit Lookup in EW (V3)",
+  author = "{Office for National Statistics}",
+  year = "2024",
+  url = "https://www.data.gov.uk/dataset/output-area-2021-to-lsoa-to-msoa-to-lad-december-2021-exact-fit-lookup-in-ew-v3",
+  note = "Used to aggregate MSOA travel-to-work flows to LAD22CD"
+)
+
+bibentry(
+  bibtype = "Misc",
+  title = "Local Authority Districts (December 2021) GB BFC",
+  author = "{Office for National Statistics}",
+  year = "2022",
+  url = "https://www.data.gov.uk/dataset/local-authority-districts-december-2021-gb-bfc",
+  note = "Used to derive lad_centroids; licensed under the Open Government Licence v3.0"
 )
