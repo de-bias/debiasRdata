@@ -1,0 +1,30 @@
+bibentry(
+  bibtype = "Manual",
+  title = "debiasRdata: Empirical data companion for debiasR",
+  author = c(
+    person("Francisco", "Rowe"),
+    person("Carmen", "Cabrera")
+  ),
+  year = "2026",
+  note = "R package version 0.0.0.9000",
+  url = "https://github.com/de-bias/debiasRdata"
+)
+
+bibentry(
+  bibtype = "Misc",
+  title = "Anonymised human location data for urban mobility research",
+  author = person("Zhong", "Chen"),
+  year = "2024",
+  doi = "10.5281/zenodo.13327082",
+  url = "https://zenodo.org/records/13327082",
+  note = "Dataset licensed under CC BY 4.0"
+)
+
+bibentry(
+  bibtype = "Misc",
+  title = "Census 2021 origin-destination workplace-flow table ODWP01EW",
+  author = "{Office for National Statistics}",
+  year = "2023",
+  url = "https://www.nomisweb.co.uk/sources/census_2021_od",
+  note = "Accessed via Nomis; licensed under the Open Government Licence v3.0"
+)

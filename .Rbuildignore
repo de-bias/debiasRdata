@@ -1,0 +1,10 @@
+^\.github$
+^\.Rproj\.user$
+^.*\.Rproj$
+^data-raw$
+^data-raw/source$
+^data-raw/source/
+^README\.Rmd$
+^\.git$
+^\.gitignore$
+^.*[.]Rcheck$

@@ -1,0 +1,26 @@
+Package: debiasRdata
+Title: Empirical Data Companion for debiasR
+Version: 0.0.0.9000
+Authors@R:
+    c(
+      person("Francisco", "Rowe", email = "fcorowe@liverpool.ac.uk", role = c("aut", "cre")),
+      person("Carmen", "Cabrera", email = "c.cabrera@liverpool.ac.uk", role = "aut")
+    )
+Description: Documented empirical MSOA travel-to-work origin-destination data
+    for debiasR examples, vignettes, validation workflows, and empirical tests.
+    The package supplies data assets only; bias adjustment, modelling, validation,
+    and example-data loading logic remain in debiasR.
+License: CC BY 4.0 + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2
+Depends:
+    R (>= 4.2)
+Suggests:
+    jsonlite,
+    openssl,
+    testthat (>= 3.2.0)
+Config/testthat/edition: 3
+LazyData: true
+URL: https://github.com/de-bias/debiasRdata
+BugReports: https://github.com/de-bias/debiasRdata/issues

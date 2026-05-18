@@ -1,0 +1,10 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+data-raw/source/*
+!data-raw/source/.gitkeep
+*.tar.gz
+*.Rcheck/
+check/
+docs/

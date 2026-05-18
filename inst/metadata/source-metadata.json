@@ -1,0 +1,70 @@
+{
+  "package": "debiasRdata",
+  "build_date": "2026-05-18",
+  "built_with": "R version 4.4.2 (2024-10-31)",
+  "datasets": {
+    "msoa_OD_travel2work": {
+      "title": "Mobile-phone-derived MSOA travel-to-work OD flows",
+      "object_name": "msoa_OD_travel2work",
+      "source_record_url": "https://zenodo.org/records/13327082",
+      "source_download_url": "https://zenodo.org/records/13327082/files/msoa_OD_travel2work.csv.gz?download=1",
+      "source_doi": "10.5281/zenodo.13327082",
+      "source_file_name": "msoa_OD_travel2work.csv.gz",
+      "source_file_size_bytes": 1544665,
+      "source_sha256": "e999ce5bf6a5a6b6e7fa2660057faabdae353912e193fd702a78c54226ed7702",
+      "source_license": "CC BY 4.0",
+      "source_license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "packaged_csv_file": "inst/extdata/msoa_OD_travel2work.csv.gz",
+      "packaged_csv_size_bytes": 1082709,
+      "packaged_csv_sha256": "7fc75a1b87211e02b02877006a16cccf5e95de50b60f8a214cf818eed66b045d",
+      "packaged_rda_file": "data/msoa_OD_travel2work.rda",
+      "packaged_rda_size_bytes": 517744,
+      "packaged_rda_sha256": "efa4faa512ea6645f3ece0a1c66ac500f141f0004aeae41194b7cecf4dbc76ac",
+      "row_count": 323614,
+      "columns": {
+        "origin": "character",
+        "destination": "character",
+        "flow": "numeric"
+      },
+      "transformations": ["Renamed MSOA21CD_home to origin.", "Renamed MSOA21CD_work to destination.", "Renamed count to flow and coerced to numeric.", "Removed county columns.", "Kept only valid England/Wales MSOA origin and destination codes.", "Removed missing OD identifiers and non-finite or negative flows.", "Aggregated duplicate origin-destination pairs by summed flow."]
+    },
+    "census_msoa_OD_travel2work": {
+      "title": "Census 2021 benchmark MSOA travel-to-work OD flows",
+      "object_name": "census_msoa_OD_travel2work",
+      "source_institution": "Office for National Statistics via Nomis",
+      "source_table": "ODWP01EW",
+      "source_record_url": "https://www.nomisweb.co.uk/sources/census_2021_od",
+      "source_download_url": "https://www.nomisweb.co.uk/output/census/2021/odwp01ew.zip",
+      "source_file_name": "ODWP01EW_MSOA.csv inside odwp01ew.zip",
+      "source_zip_size_bytes": 80621150,
+      "source_zip_sha256": "9e32ababfd9f77e353411d399e463f812942440df115a2d6c296c74dbeea70d7",
+      "source_license": "Open Government Licence v3.0",
+      "source_license_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "packaged_csv_file": "inst/extdata/census_msoa_OD_travel2work.csv.gz",
+      "packaged_csv_size_bytes": 6325650,
+      "packaged_csv_sha256": "c7d8b791f79f0bcd7f945eb84e8675214e311d0d108017532783501807df25a9",
+      "packaged_rda_file": "data/census_msoa_OD_travel2work.rda",
+      "packaged_rda_size_bytes": 2516328,
+      "packaged_rda_sha256": "e583b9e6f72f9a885bf67de65011a65de334ad475ab6c5cb6bb14cb869b501dc",
+      "row_count": 1821636,
+      "columns": {
+        "origin": "character",
+        "destination": "character",
+        "flow": "numeric"
+      },
+      "transformations": ["Read ODWP01EW_MSOA.csv from the official Nomis ODWP01EW zip.", "Filtered to Place of work indicator (4 categories) code == 3.", "Renamed Middle layer Super Output Areas code to origin.", "Renamed MSOA of workplace code to destination.", "Renamed Count to flow and coerced to numeric.", "Kept only valid England/Wales MSOA origin and destination codes.", "Removed missing OD identifiers and non-finite or negative flows.", "Aggregated duplicate origin-destination pairs by summed flow."]
+    }
+  },
+  "planned_assets": {
+    "msoa_OD_distance": {
+      "status": "planned",
+      "included": false,
+      "reason": "No real MSOA OD distance table was found locally; no synthetic table was created.",
+      "required_schema": {
+        "origin": "character",
+        "destination": "character",
+        "distance_km": "numeric, non-negative"
+      }
+    }
+  }
+}
