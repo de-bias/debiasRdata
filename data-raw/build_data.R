@@ -275,8 +275,8 @@ msoa_OD_travel2work <- normalize_od(
 )
 validate_od(msoa_OD_travel2work, "msoa_OD_travel2work")
 
-OD_travel2work <- build_lad_od_from_msoa(mpd_raw, msoa_to_lad)
-validate_od(OD_travel2work, "OD_travel2work")
+lad_OD_travel2work <- build_lad_od_from_msoa(mpd_raw, msoa_to_lad)
+validate_od(lad_OD_travel2work, "lad_OD_travel2work")
 
 census_raw <- read_csv_or_zip_member(
   path = census_msoa_source_path,
@@ -326,13 +326,13 @@ census_lad_raw <- census_lad_raw[
   ,
   drop = FALSE
 ]
-census_OD_travel2work <- normalize_od(
+census_lad_OD_travel2work <- normalize_od(
   census_lad_raw,
   origin_col = "Lower tier local authorities code",
   destination_col = "LTLA of workplace code",
   flow_col = "Count"
 )
-validate_od(census_OD_travel2work, "census_OD_travel2work")
+validate_od(census_lad_OD_travel2work, "census_lad_OD_travel2work")
 
 save(
   msoa_OD_travel2work,
@@ -345,24 +345,24 @@ save(
   compress = "xz"
 )
 save(
-  OD_travel2work,
-  file = file.path(repo_root, "data", "OD_travel2work.rda"),
+  lad_OD_travel2work,
+  file = file.path(repo_root, "data", "lad_OD_travel2work.rda"),
   compress = "xz"
 )
 save(
-  census_OD_travel2work,
-  file = file.path(repo_root, "data", "census_OD_travel2work.rda"),
+  census_lad_OD_travel2work,
+  file = file.path(repo_root, "data", "census_lad_OD_travel2work.rda"),
   compress = "xz"
 )
 
 mpd_extdata_path <- file.path(repo_root, "inst", "extdata", "msoa_OD_travel2work.csv.gz")
 census_extdata_path <- file.path(repo_root, "inst", "extdata", "census_msoa_OD_travel2work.csv.gz")
-lad_mpd_extdata_path <- file.path(repo_root, "inst", "extdata", "OD_travel2work.csv.gz")
-lad_census_extdata_path <- file.path(repo_root, "inst", "extdata", "census_OD_travel2work.csv.gz")
+lad_mpd_extdata_path <- file.path(repo_root, "inst", "extdata", "lad_OD_travel2work.csv.gz")
+lad_census_extdata_path <- file.path(repo_root, "inst", "extdata", "census_lad_OD_travel2work.csv.gz")
 write_csv_gz(msoa_OD_travel2work, mpd_extdata_path)
 write_csv_gz(census_msoa_OD_travel2work, census_extdata_path)
-write_csv_gz(OD_travel2work, lad_mpd_extdata_path)
-write_csv_gz(census_OD_travel2work, lad_census_extdata_path)
+write_csv_gz(lad_OD_travel2work, lad_mpd_extdata_path)
+write_csv_gz(census_lad_OD_travel2work, lad_census_extdata_path)
 
 metadata <- list(
   package = "debiasRdata",
@@ -413,9 +413,9 @@ metadata <- list(
         "Aggregated duplicate origin-destination pairs by summed flow."
       )
     ),
-    OD_travel2work = list(
+    lad_OD_travel2work = list(
       title = "Mobile-phone-derived LAD travel-to-work OD flows",
-      object_name = "OD_travel2work",
+      object_name = "lad_OD_travel2work",
       source_record_url = zenodo_record_url,
       source_download_url = zenodo_download_url,
       source_doi = zenodo_doi,
@@ -431,7 +431,7 @@ metadata <- list(
       lookup_sha256 = file_sha256(lookup_path),
       lookup_license = "Open Government Licence v3.0",
       lookup_license_url = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
-      packaged_metadata("OD_travel2work", OD_travel2work, lad_mpd_extdata_path),
+      packaged_metadata("lad_OD_travel2work", lad_OD_travel2work, lad_mpd_extdata_path),
       transformations = c(
         "Mapped MSOA21CD_home to LAD22CD origin using the ONS OA-LSOA-MSOA-LAD exact-fit lookup.",
         "Mapped MSOA21CD_work to LAD22CD destination using the same lookup.",
@@ -440,9 +440,9 @@ metadata <- list(
         "Aggregated origin-destination LAD pairs by summed flow."
       )
     ),
-    census_OD_travel2work = list(
+    census_lad_OD_travel2work = list(
       title = "Census 2021 benchmark LAD/LTLA travel-to-work OD flows",
-      object_name = "census_OD_travel2work",
+      object_name = "census_lad_OD_travel2work",
       source_institution = "Office for National Statistics via Nomis",
       source_table = "ODWP01EW",
       source_record_url = nomis_source_url,
@@ -450,7 +450,7 @@ metadata <- list(
       source_file_metadata(census_lad_source_path, census_zip_path, "ODWP01EW_LTLA.csv"),
       source_license = "Open Government Licence v3.0",
       source_license_url = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
-      packaged_metadata("census_OD_travel2work", census_OD_travel2work, lad_census_extdata_path),
+      packaged_metadata("census_lad_OD_travel2work", census_lad_OD_travel2work, lad_census_extdata_path),
       transformations = c(
         "Read ODWP01EW_LTLA.csv from the local Census source if present, otherwise from the official Nomis ODWP01EW zip.",
         "Filtered to Place of work indicator (4 categories) code == 3.",

@@ -1,6 +1,6 @@
 Package: debiasRdata
 Title: Empirical Data Companion for debiasR
-Version: 0.0.0.9001
+Version: 0.0.0.9002
 Authors@R:
     c(
       person("Francisco", "Rowe", email = "fcorowe@liverpool.ac.uk", role = c("aut", "cre")),

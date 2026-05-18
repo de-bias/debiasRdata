@@ -33,20 +33,20 @@ test_that("package data objects satisfy the debiasR contract", {
     metadata$datasets$census_msoa_OD_travel2work
   )
   check_od_contract(
-    OD_travel2work,
-    metadata$datasets$OD_travel2work
+    lad_OD_travel2work,
+    metadata$datasets$lad_OD_travel2work
   )
   check_od_contract(
-    census_OD_travel2work,
-    metadata$datasets$census_OD_travel2work
+    census_lad_OD_travel2work,
+    metadata$datasets$census_lad_OD_travel2work
   )
 })
 
 test_that("installed normalized CSV assets match recorded metadata", {
   mpd_path <- debiasRdata_path("msoa_OD_travel2work")
   census_path <- debiasRdata_path("census_msoa_OD_travel2work")
-  lad_mpd_path <- debiasRdata_path("OD_travel2work")
-  lad_census_path <- debiasRdata_path("census_OD_travel2work")
+  lad_mpd_path <- debiasRdata_path("lad_OD_travel2work")
+  lad_census_path <- debiasRdata_path("census_lad_OD_travel2work")
 
   expect_true(file.exists(mpd_path))
   expect_true(file.exists(census_path))
@@ -62,11 +62,11 @@ test_that("installed normalized CSV assets match recorded metadata", {
   )
   expect_equal(
     file_sha256(lad_mpd_path),
-    metadata$datasets$OD_travel2work$packaged_csv_sha256
+    metadata$datasets$lad_OD_travel2work$packaged_csv_sha256
   )
   expect_equal(
     file_sha256(lad_census_path),
-    metadata$datasets$census_OD_travel2work$packaged_csv_sha256
+    metadata$datasets$census_lad_OD_travel2work$packaged_csv_sha256
   )
 })
 

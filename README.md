@@ -22,6 +22,9 @@ token available to R through `GITHUB_PAT`.
 
 ## Included datasets
 
+Dataset names identify the geography explicitly: `msoa_...` for MSOA assets and
+`lad_...` for LAD/LTLA assets, with a `census_` prefix for Census benchmarks.
+
 `msoa_OD_travel2work` contains observed mobile-phone-derived MSOA
 travel-to-work OD flows from Zenodo record
 <https://doi.org/10.5281/zenodo.13327082>.
@@ -29,21 +32,21 @@ travel-to-work OD flows from Zenodo record
 `census_msoa_OD_travel2work` contains the matching Census 2021 `ODWP01EW` MSOA
 workplace-flow benchmark from the Office for National Statistics via Nomis.
 
-`OD_travel2work` contains the same observed mobile-phone-derived flows
+`lad_OD_travel2work` contains the same observed mobile-phone-derived flows
 aggregated to LAD22 origin-destination pairs with the ONS
 `OA_to_LSOA_to_MSOA_to_LAD_Dec_2021_EW_V3.csv` lookup.
 
-`census_OD_travel2work` contains the Census 2021 `ODWP01EW` LTLA workplace-flow
-benchmark. The observed LAD aggregate uses `LAD22CD` from the ONS lookup; the
-Census LAD/LTLA benchmark uses the authority codes supplied directly by
-`ODWP01EW_LTLA.csv`.
+`census_lad_OD_travel2work` contains the Census 2021 `ODWP01EW` LTLA
+workplace-flow benchmark. The observed LAD aggregate uses `LAD22CD` from the
+ONS lookup; the Census LAD/LTLA benchmark uses the authority codes supplied
+directly by `ODWP01EW_LTLA.csv`.
 
 All four datasets use the same normalized schema:
 
 | Column | Type | Meaning |
 | --- | --- | --- |
-| `origin` | character | Origin MSOA or LAD code |
-| `destination` | character | Destination MSOA or LAD code |
+| `origin` | character | Origin MSOA or LAD/LTLA code |
+| `destination` | character | Destination MSOA or LAD/LTLA code |
 | `flow` | numeric | Non-negative OD flow |
 
 ## Usage
@@ -53,8 +56,8 @@ library(debiasRdata)
 
 head(msoa_OD_travel2work)
 head(census_msoa_OD_travel2work)
-head(OD_travel2work)
-head(census_OD_travel2work)
+head(lad_OD_travel2work)
+head(census_lad_OD_travel2work)
 ```
 
 `debiasR` consumes these objects conditionally:
@@ -72,8 +75,8 @@ be located with:
 ```r
 debiasRdata_path("msoa_OD_travel2work")
 debiasRdata_path("census_msoa_OD_travel2work")
-debiasRdata_path("OD_travel2work")
-debiasRdata_path("census_OD_travel2work")
+debiasRdata_path("lad_OD_travel2work")
+debiasRdata_path("census_lad_OD_travel2work")
 ```
 
 The helper only locates installed files. It does not download data during

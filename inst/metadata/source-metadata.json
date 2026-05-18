@@ -55,9 +55,9 @@
       },
       "transformations": ["Read ODWP01EW_MSOA.csv from the local Census source if present, otherwise from the official Nomis ODWP01EW zip.", "Filtered to Place of work indicator (4 categories) code == 3.", "Renamed Middle layer Super Output Areas code to origin.", "Renamed MSOA of workplace code to destination.", "Renamed Count to flow and coerced to numeric.", "Kept only valid England/Wales MSOA origin and destination codes.", "Removed missing OD identifiers and non-finite or negative flows.", "Aggregated duplicate origin-destination pairs by summed flow."]
     },
-    "OD_travel2work": {
+    "lad_OD_travel2work": {
       "title": "Mobile-phone-derived LAD travel-to-work OD flows",
-      "object_name": "OD_travel2work",
+      "object_name": "lad_OD_travel2work",
       "source_record_url": "https://zenodo.org/records/13327082",
       "source_download_url": "https://zenodo.org/records/13327082/files/msoa_OD_travel2work.csv.gz?download=1",
       "source_doi": "10.5281/zenodo.13327082",
@@ -73,12 +73,12 @@
       "lookup_sha256": "1b7e715936374c586efbe669d82e3f3d6d093dc5295c2d99ce6ea2349f85153a",
       "lookup_license": "Open Government Licence v3.0",
       "lookup_license_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
-      "packaged_csv_file": "inst/extdata/OD_travel2work.csv.gz",
+      "packaged_csv_file": "inst/extdata/lad_OD_travel2work.csv.gz",
       "packaged_csv_size_bytes": 141360,
       "packaged_csv_sha256": "c814fe46a665c00dc48c10898e1f5871977088bf7a021cab96f8d3317f9d23ce",
-      "packaged_rda_file": "data/OD_travel2work.rda",
+      "packaged_rda_file": "data/lad_OD_travel2work.rda",
       "packaged_rda_size_bytes": 53292,
-      "packaged_rda_sha256": "5e86d89e0770b7515359a1a14503316edea4c8bae65765a0e667fd2ca77335fa",
+      "packaged_rda_sha256": "f46c4e3548bcea07cf3ebada6bf70968d2a754b7841841c2a30a979702673390",
       "row_count": 42455,
       "columns": {
         "origin": "character",
@@ -87,9 +87,9 @@
       },
       "transformations": ["Mapped MSOA21CD_home to LAD22CD origin using the ONS OA-LSOA-MSOA-LAD exact-fit lookup.", "Mapped MSOA21CD_work to LAD22CD destination using the same lookup.", "Renamed count to flow and coerced to numeric.", "Removed missing OD identifiers and non-finite or negative flows.", "Aggregated origin-destination LAD pairs by summed flow."]
     },
-    "census_OD_travel2work": {
+    "census_lad_OD_travel2work": {
       "title": "Census 2021 benchmark LAD/LTLA travel-to-work OD flows",
-      "object_name": "census_OD_travel2work",
+      "object_name": "census_lad_OD_travel2work",
       "source_institution": "Office for National Statistics via Nomis",
       "source_table": "ODWP01EW",
       "source_record_url": "https://www.nomisweb.co.uk/sources/census_2021_od",
@@ -100,12 +100,12 @@
       "source_access_note": "Build used a local copy when present; official source is recorded in source_download_url.",
       "source_license": "Open Government Licence v3.0",
       "source_license_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
-      "packaged_csv_file": "inst/extdata/census_OD_travel2work.csv.gz",
+      "packaged_csv_file": "inst/extdata/census_lad_OD_travel2work.csv.gz",
       "packaged_csv_size_bytes": 255661,
       "packaged_csv_sha256": "7e3369eeb0c8b647087972787429c02fa36b8111ad5cfda80e2dd96eee8ca989",
-      "packaged_rda_file": "data/census_OD_travel2work.rda",
-      "packaged_rda_size_bytes": 90008,
-      "packaged_rda_sha256": "040b2b648d688d8373ff98ed2f752087580d68cd3563d9a1f054c51f19d1d359",
+      "packaged_rda_file": "data/census_lad_OD_travel2work.rda",
+      "packaged_rda_size_bytes": 90100,
+      "packaged_rda_sha256": "3e86b6240fbf9e4fb95b928a37f87516c08f6a4f340371222b65c52f5ef816f4",
       "row_count": 69983,
       "columns": {
         "origin": "character",

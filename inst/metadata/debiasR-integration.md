@@ -10,8 +10,8 @@ Recommended `debiasR` contract:
 - Load package data objects by name:
   - `msoa_OD_travel2work`
   - `census_msoa_OD_travel2work`
-  - `OD_travel2work`
-  - `census_OD_travel2work`
+  - `lad_OD_travel2work`
+  - `census_lad_OD_travel2work`
 - Expect the stable schema:
   - `origin`: character
   - `destination`: character

@@ -71,15 +71,15 @@
 #'   pair. Rows with missing LAD mappings, missing identifiers, or negative
 #'   flows are not allowed.
 #'
-#' @seealso [census_OD_travel2work]
-"OD_travel2work"
+#' @seealso [census_lad_OD_travel2work]
+"lad_OD_travel2work"
 
 #' Census 2021 benchmark LAD travel-to-work OD flows
 #'
 #' Census 2021 workplace-flow benchmark origin-destination flows between Lower
 #' Tier Local Authorities (LTLAs). These codes are comparable LAD-style
 #' authority codes but are sourced directly from the Census OD LTLA table rather
-#' than produced with the LAD22 lookup used for [OD_travel2work].
+#' than produced with the LAD22 lookup used for [lad_OD_travel2work].
 #'
 #' @format A data frame with 69,983 rows and 3 variables:
 #' \describe{
@@ -99,5 +99,5 @@
 #'   `flow`, validates non-missing identifiers and non-negative flows, and
 #'   aggregates any duplicate OD pairs.
 #'
-#' @seealso [OD_travel2work]
-"census_OD_travel2work"
+#' @seealso [lad_OD_travel2work]
+"census_lad_OD_travel2work"
