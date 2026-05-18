@@ -113,13 +113,40 @@
         "flow": "numeric"
       },
       "transformations": ["Read ODWP01EW_LTLA.csv from the local Census source if present, otherwise from the official Nomis ODWP01EW zip.", "Filtered to Place of work indicator (4 categories) code == 3.", "Renamed Lower tier local authorities code to origin.", "Renamed LTLA of workplace code to destination.", "Renamed Count to flow and coerced to numeric.", "Kept only valid England/Wales local authority origin and destination codes.", "Removed missing OD identifiers and non-finite or negative flows.", "Aggregated duplicate origin-destination pairs by summed flow."]
+    },
+    "lad_centroids": {
+      "title": "LAD centroid coordinates",
+      "object_name": "lad_centroids",
+      "source_institution": "Office for National Statistics",
+      "source_record_url": "https://www.data.gov.uk/dataset/local-authority-districts-december-2021-gb-bfc",
+      "source_file_name": "LAD_Dec_2021_GB_BFC_2022.gpkg",
+      "source_file_size_bytes": 78835712,
+      "source_sha256": "3fb133a15b9599917e11a81300bbeec09d02f546e6c0ab4953539b0654302d3f",
+      "source_license": "Open Government Licence v3.0",
+      "source_license_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "packaged_csv_file": "inst/extdata/lad_centroids.csv.gz",
+      "packaged_csv_size_bytes": 13054,
+      "packaged_csv_sha256": "bd85137abe972d25a7b73d7e8e288c9e3df1444b776b710ee800acc125279d8e",
+      "packaged_rda_file": "data/lad_centroids.rda",
+      "packaged_rda_size_bytes": 7704,
+      "packaged_rda_sha256": "a63dcc75a8a6803e5fd35d62e76c9d83c6dda693bdb0da624451a3adf0a8c636",
+      "row_count": 363,
+      "columns": {
+        "area": "character",
+        "name": "character",
+        "easting": "numeric",
+        "northing": "numeric",
+        "longitude": "numeric",
+        "latitude": "numeric"
+      },
+      "transformations": ["Read LAD_DEC_2021_GB_BFC from the ONS LAD December 2021 GB boundary GeoPackage.", "Kept LAD21CD, LAD21NM, BNG_E, BNG_N, LONG, and LAT.", "Renamed LAD21CD to area and LAD21NM to name.", "Renamed BNG_E and BNG_N to easting and northing.", "Renamed LONG and LAT to longitude and latitude.", "Validated unique area identifiers and finite coordinate values."]
     }
   },
   "planned_assets": {
-    "msoa_OD_distance": {
-      "status": "planned",
+    "lad_OD_distance": {
+      "status": "not packaged",
       "included": false,
-      "reason": "No real MSOA OD distance table was found locally; no synthetic table was created.",
+      "reason": "A full LAD OD distance table is not packaged because debiasR can compute selected-area distances from lad_centroids.",
       "required_schema": {
         "origin": "character",
         "destination": "character",

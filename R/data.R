@@ -101,3 +101,34 @@
 #'
 #' @seealso [lad_OD_travel2work]
 "census_lad_OD_travel2work"
+
+#' LAD centroid coordinates
+#'
+#' Centroid coordinates for Local Authority Districts (LADs), used by
+#' `debiasR` to compute selected-area empirical distance tables without
+#' packaging a full origin-destination distance matrix.
+#'
+#' @format A data frame with 363 rows and 6 variables:
+#' \describe{
+#'   \item{area}{Character. LAD21CD area code. These code strings match the
+#'     LAD/LTLA OD identifiers used by the packaged LAD flow assets.}
+#'   \item{name}{Character. LAD name.}
+#'   \item{easting}{Numeric. British National Grid easting.}
+#'   \item{northing}{Numeric. British National Grid northing.}
+#'   \item{longitude}{Numeric. Longitude in decimal degrees.}
+#'   \item{latitude}{Numeric. Latitude in decimal degrees.}
+#' }
+#'
+#' @source Office for National Statistics Local Authority Districts December
+#'   2021 GB boundary file `LAD_Dec_2021_GB_BFC_2022.gpkg`, available under the
+#'   Open Government Licence v3.0.
+#'
+#' @details The packaged table keeps the ONS published representative
+#'   coordinate columns and renames them to a compact schema. Although the
+#'   source column is named `LAD21CD`, the codes cover and match the LAD/LTLA
+#'   identifiers used by `lad_OD_travel2work` and `census_lad_OD_travel2work`.
+#'   It is not a full OD distance table; `debiasR` computes distances for the
+#'   selected LAD areas at example-load time.
+#'
+#' @seealso [lad_OD_travel2work]
+"lad_centroids"

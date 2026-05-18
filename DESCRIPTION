@@ -11,7 +11,7 @@ Description: Documented empirical MSOA and LAD/LTLA travel-to-work
     workflows, and empirical tests.
     The package supplies data assets only; bias adjustment, modelling, validation,
     and example-data loading logic remain in debiasR.
-License: CC BY 4.0 + file LICENSE
+License: file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.2

@@ -37,3 +37,12 @@ bibentry(
   url = "https://www.data.gov.uk/dataset/output-area-2021-to-lsoa-to-msoa-to-lad-december-2021-exact-fit-lookup-in-ew-v3",
   note = "Used to aggregate MSOA travel-to-work flows to LAD22CD"
 )
+
+bibentry(
+  bibtype = "Misc",
+  title = "Local Authority Districts (December 2021) GB BFC",
+  author = "{Office for National Statistics}",
+  year = "2022",
+  url = "https://www.data.gov.uk/dataset/local-authority-districts-december-2021-gb-bfc",
+  note = "Used to derive lad_centroids; licensed under the Open Government Licence v3.0"
+)

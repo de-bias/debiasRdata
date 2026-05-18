@@ -26,6 +26,7 @@ nomis_source_url <- "https://www.nomisweb.co.uk/sources/census_2021_od"
 nomis_download_url <- "https://www.nomisweb.co.uk/output/census/2021/odwp01ew.zip"
 local_census_root <- "/Volumes/DEBIAS/data/inputs/census/odwp01ew"
 local_lookup_root <- "/Volumes/DEBIAS/data/inputs/geographies/lookup21ew"
+local_boundary_root <- "/Volumes/DEBIAS/data/inputs/geographies/boundaries"
 oa_msoa_lad_lookup_url <- paste0(
   "https://open-geography-portalx-ons.hub.arcgis.com/api/download/v1/items/",
   "b9ca90c10aaa4b8d9791e9859a38ca67/csv?layers=0"
@@ -33,6 +34,10 @@ oa_msoa_lad_lookup_url <- paste0(
 oa_msoa_lad_lookup_record_url <- paste0(
   "https://www.data.gov.uk/dataset/",
   "output-area-2021-to-lsoa-to-msoa-to-lad-december-2021-exact-fit-lookup-in-ew-v3"
+)
+lad_boundary_record_url <- paste0(
+  "https://www.data.gov.uk/dataset/",
+  "local-authority-districts-december-2021-gb-bfc"
 )
 
 find_first_existing <- function(paths) {
@@ -91,6 +96,11 @@ if (is.null(lookup_path)) {
   utils::download.file(oa_msoa_lad_lookup_url, lookup_path, mode = "wb", quiet = FALSE)
 }
 
+lad_boundary_path <- find_first_existing(c(
+  file.path(local_boundary_root, "LAD_Dec_2021_GB_BFC_2022.gpkg"),
+  file.path(repo_root, "data-raw", "source", "LAD_Dec_2021_GB_BFC_2022.gpkg")
+))
+
 normalize_od <- function(df, origin_col, destination_col, flow_col) {
   out <- data.frame(
     origin = as.character(df[[origin_col]]),
@@ -137,6 +147,30 @@ validate_od <- function(df, name) {
   invisible(TRUE)
 }
 
+validate_centroids <- function(df, name) {
+  required <- c("area", "name", "easting", "northing", "longitude", "latitude")
+  if (!identical(names(df), required)) {
+    stop(name, " must have columns: ", paste(required, collapse = ", "))
+  }
+  if (!is.character(df$area) || !is.character(df$name)) {
+    stop(name, "$area and $name must be character.")
+  }
+  numeric_cols <- c("easting", "northing", "longitude", "latitude")
+  if (!all(vapply(df[numeric_cols], is.numeric, logical(1)))) {
+    stop(name, " coordinate columns must be numeric.")
+  }
+  if (anyNA(df$area) || anyNA(df$name)) {
+    stop(name, " must not contain missing area identifiers or names.")
+  }
+  if (any(!is.finite(as.matrix(df[numeric_cols])))) {
+    stop(name, " coordinate columns must be finite.")
+  }
+  if (anyDuplicated(df$area) > 0L) {
+    stop(name, " must not contain duplicate area codes.")
+  }
+  invisible(TRUE)
+}
+
 build_lad_od_from_msoa <- function(df, lookup) {
   od <- data.frame(
     origin_msoa = as.character(df[["MSOA21CD_home"]]),
@@ -162,6 +196,36 @@ build_lad_od_from_msoa <- function(df, lookup) {
   out <- stats::aggregate(flow ~ origin + destination, od, sum)
   out <- out[out$flow > 0, , drop = FALSE]
   out <- out[order(out$origin, out$destination), , drop = FALSE]
+  row.names(out) <- NULL
+  out
+}
+
+build_lad_centroids <- function(path) {
+  if (is.null(path)) {
+    stop(
+      "LAD centroid build requires LAD_Dec_2021_GB_BFC_2022.gpkg under ",
+      local_boundary_root,
+      " or data-raw/source."
+    )
+  }
+  if (!requireNamespace("sf", quietly = TRUE)) {
+    stop("The sf package is required to build lad_centroids.")
+  }
+
+  raw <- sf::st_read(path, layer = "LAD_DEC_2021_GB_BFC", quiet = TRUE)
+  raw <- sf::st_drop_geometry(raw)
+
+  out <- data.frame(
+    area = as.character(raw[["LAD21CD"]]),
+    name = as.character(raw[["LAD21NM"]]),
+    easting = suppressWarnings(as.numeric(raw[["BNG_E"]])),
+    northing = suppressWarnings(as.numeric(raw[["BNG_N"]])),
+    longitude = suppressWarnings(as.numeric(raw[["LONG"]])),
+    latitude = suppressWarnings(as.numeric(raw[["LAT"]])),
+    stringsAsFactors = FALSE
+  )
+  out <- out[grepl("^[A-Z][0-9]{8}$", out$area), , drop = FALSE]
+  out <- out[order(out$area), , drop = FALSE]
   row.names(out) <- NULL
   out
 }
@@ -278,6 +342,17 @@ validate_od(msoa_OD_travel2work, "msoa_OD_travel2work")
 lad_OD_travel2work <- build_lad_od_from_msoa(mpd_raw, msoa_to_lad)
 validate_od(lad_OD_travel2work, "lad_OD_travel2work")
 
+lad_centroids <- build_lad_centroids(lad_boundary_path)
+validate_centroids(lad_centroids, "lad_centroids")
+lad_area_codes <- unique(c(lad_OD_travel2work$origin, lad_OD_travel2work$destination))
+missing_lad_centroids <- setdiff(lad_area_codes, lad_centroids$area)
+if (length(missing_lad_centroids) > 0L) {
+  stop(
+    "lad_centroids is missing LAD codes used by lad_OD_travel2work: ",
+    paste(missing_lad_centroids, collapse = ", ")
+  )
+}
+
 census_raw <- read_csv_or_zip_member(
   path = census_msoa_source_path,
   zip_path = census_zip_path,
@@ -354,15 +429,22 @@ save(
   file = file.path(repo_root, "data", "census_lad_OD_travel2work.rda"),
   compress = "xz"
 )
+save(
+  lad_centroids,
+  file = file.path(repo_root, "data", "lad_centroids.rda"),
+  compress = "xz"
+)
 
 mpd_extdata_path <- file.path(repo_root, "inst", "extdata", "msoa_OD_travel2work.csv.gz")
 census_extdata_path <- file.path(repo_root, "inst", "extdata", "census_msoa_OD_travel2work.csv.gz")
 lad_mpd_extdata_path <- file.path(repo_root, "inst", "extdata", "lad_OD_travel2work.csv.gz")
 lad_census_extdata_path <- file.path(repo_root, "inst", "extdata", "census_lad_OD_travel2work.csv.gz")
+lad_centroids_extdata_path <- file.path(repo_root, "inst", "extdata", "lad_centroids.csv.gz")
 write_csv_gz(msoa_OD_travel2work, mpd_extdata_path)
 write_csv_gz(census_msoa_OD_travel2work, census_extdata_path)
 write_csv_gz(lad_OD_travel2work, lad_mpd_extdata_path)
 write_csv_gz(census_lad_OD_travel2work, lad_census_extdata_path)
+write_csv_gz(lad_centroids, lad_centroids_extdata_path)
 
 metadata <- list(
   package = "debiasRdata",
@@ -461,13 +543,33 @@ metadata <- list(
         "Removed missing OD identifiers and non-finite or negative flows.",
         "Aggregated duplicate origin-destination pairs by summed flow."
       )
+    ),
+    lad_centroids = list(
+      title = "LAD centroid coordinates",
+      object_name = "lad_centroids",
+      source_institution = "Office for National Statistics",
+      source_record_url = lad_boundary_record_url,
+      source_file_name = "LAD_Dec_2021_GB_BFC_2022.gpkg",
+      source_file_size_bytes = file_size(lad_boundary_path),
+      source_sha256 = file_sha256(lad_boundary_path),
+      source_license = "Open Government Licence v3.0",
+      source_license_url = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      packaged_metadata("lad_centroids", lad_centroids, lad_centroids_extdata_path),
+      transformations = c(
+        "Read LAD_DEC_2021_GB_BFC from the ONS LAD December 2021 GB boundary GeoPackage.",
+        "Kept LAD21CD, LAD21NM, BNG_E, BNG_N, LONG, and LAT.",
+        "Renamed LAD21CD to area and LAD21NM to name.",
+        "Renamed BNG_E and BNG_N to easting and northing.",
+        "Renamed LONG and LAT to longitude and latitude.",
+        "Validated unique area identifiers and finite coordinate values."
+      )
     )
   ),
   planned_assets = list(
-    msoa_OD_distance = list(
-      status = "planned",
+    lad_OD_distance = list(
+      status = "not packaged",
       included = FALSE,
-      reason = "No real MSOA OD distance table was found locally; no synthetic table was created.",
+      reason = "A full LAD OD distance table is not packaged because debiasR can compute selected-area distances from lad_centroids.",
       required_schema = list(
         origin = "character",
         destination = "character",

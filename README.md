@@ -41,7 +41,11 @@ workplace-flow benchmark. The observed LAD aggregate uses `LAD22CD` from the
 ONS lookup; the Census LAD/LTLA benchmark uses the authority codes supplied
 directly by `ODWP01EW_LTLA.csv`.
 
-All four datasets use the same normalized schema:
+`lad_centroids` contains ONS LAD December 2021 representative coordinates. It
+lets `debiasR` compute selected-area LAD distances without packaging a full OD
+distance matrix.
+
+The four OD datasets use the same normalized schema:
 
 | Column | Type | Meaning |
 | --- | --- | --- |
@@ -58,6 +62,7 @@ head(msoa_OD_travel2work)
 head(census_msoa_OD_travel2work)
 head(lad_OD_travel2work)
 head(census_lad_OD_travel2work)
+head(lad_centroids)
 ```
 
 `debiasR` consumes these objects conditionally:
@@ -77,6 +82,7 @@ debiasRdata_path("msoa_OD_travel2work")
 debiasRdata_path("census_msoa_OD_travel2work")
 debiasRdata_path("lad_OD_travel2work")
 debiasRdata_path("census_lad_OD_travel2work")
+debiasRdata_path("lad_centroids")
 ```
 
 The helper only locates installed files. It does not download data during
@@ -122,12 +128,23 @@ The LAD/LTLA Census benchmark is derived from:
   `destination`, and `flow`; valid England/Wales local authority codes were
   retained.
 
+The LAD centroid table is derived from:
+
+- Boundary: ONS Local Authority Districts December 2021 GB boundary file
+  `LAD_Dec_2021_GB_BFC_2022.gpkg`
+- Source institution: Office for National Statistics
+- License: Open Government Licence v3.0,
+  <https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/>
+- Packaged modifications: LAD code, LAD name, British National Grid easting /
+  northing, and longitude / latitude fields were retained and renamed to
+  `area`, `name`, `easting`, `northing`, `longitude`, and `latitude`.
+
 Build metadata, checksums, row counts, and transformation notes are recorded in
 `inst/metadata/source-metadata.json`.
 
 ## Planned data
 
-`msoa_OD_distance` is planned for future empirical Bayesian examples. No real
-MSOA OD distance table was found during this setup, and no synthetic distance
-table has been created. Empirical Bayesian rendering in `debiasR` remains gated
-until a real distance input is available.
+Full OD distance tables are not packaged. For LAD examples, `debiasR` computes
+selected-area distances from `lad_centroids`. For MSOA examples, a real
+`msoa_OD_distance` or `msoa_centroids` asset would still need to be added before
+distance-aware empirical Bayesian rendering.
