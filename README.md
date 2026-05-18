@@ -1,7 +1,7 @@
 # debiasRdata
 
 `debiasRdata` is the optional empirical data companion package for
-[`debiasR`](https://github.com/de-bias/debiasR). It keeps empirical MSOA
+[`debiasR`](https://github.com/de-bias/debiasR). It keeps empirical
 travel-to-work data out of the main methods package, so `debiasR` can stay
 small, method-focused, and CRAN-friendly.
 
@@ -15,6 +15,10 @@ Authorized users can install the package from GitHub:
 ```r
 remotes::install_github("de-bias/debiasRdata")
 ```
+
+The repository is private while the package is being reviewed. Collaborators
+need access to the `de-bias` GitHub organization or a GitHub personal access
+token available to R through `GITHUB_PAT`.
 
 ## Included datasets
 
@@ -88,7 +92,7 @@ The mobile-phone-derived table is derived from:
   and `flow`; county columns were removed; OD pairs were validated and
   aggregated where needed.
 
-The Census benchmark is derived from:
+The MSOA Census benchmark is derived from:
 
 - Table: Census 2021 `ODWP01EW`, MSOA workplace-flow origin-destination table
 - Source institution: Office for National Statistics, accessed via Nomis
@@ -99,9 +103,21 @@ The Census benchmark is derived from:
   were normalized to `origin`, `destination`, and `flow`.
 
 The LAD-level observed table is derived from the Zenodo MSOA travel-to-work
-table using the ONS `OA_to_LSOA_to_MSOA_to_LAD_Dec_2021_EW_V3.csv` lookup.
-The LAD-level Census benchmark is derived directly from `ODWP01EW_LTLA.csv` in
-the same Nomis Census 2021 origin-destination zip.
+table using the ONS `OA_to_LSOA_to_MSOA_to_LAD_Dec_2021_EW_V3.csv` lookup. The
+lookup is published by ONS under the Open Government Licence v3.0.
+
+The LAD/LTLA Census benchmark is derived from:
+
+- Table: Census 2021 `ODWP01EW`, LTLA workplace-flow origin-destination table
+- Source file: `ODWP01EW_LTLA.csv` in the Nomis Census 2021 origin-destination
+  zip
+- Source institution: Office for National Statistics, accessed via Nomis
+- License: Open Government Licence v3.0,
+  <https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/>
+- Packaged modifications: rows were filtered to people working in the UK but
+  not working at or from home; columns were normalized to `origin`,
+  `destination`, and `flow`; valid England/Wales local authority codes were
+  retained.
 
 Build metadata, checksums, row counts, and transformation notes are recorded in
 `inst/metadata/source-metadata.json`.

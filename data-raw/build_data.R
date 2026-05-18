@@ -207,14 +207,18 @@ source_file_metadata <- function(path, zip_path, zip_member) {
   if (!is.null(path)) {
     return(list(
       source_file_name = basename(path),
-      source_file_path = path,
       source_file_size_bytes = file_size(path),
-      source_sha256 = file_sha256(path)
+      source_sha256 = file_sha256(path),
+      source_access_note = paste(
+        "Build used a local copy when present; official source is recorded in",
+        "source_download_url."
+      )
     ))
   }
 
   list(
-    source_file_name = paste(zip_member, "inside odwp01ew.zip"),
+    source_file_name = zip_member,
+    source_zip_file_name = basename(zip_path),
     source_zip_size_bytes = file_size(zip_path),
     source_zip_sha256 = file_sha256(zip_path)
   )
