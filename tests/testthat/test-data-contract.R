@@ -72,6 +72,30 @@ check_covariate_contract <- function(df, meta, area_regex) {
   expect_equal(nrow(df), meta$row_count)
 }
 
+check_coverage_contract <- function(df) {
+  expect_s3_class(df, "data.frame")
+  expect_named(df, c("X", "date", "name", "code", "pop", "pop_dfd", "bias", "map_bias"))
+  expect_type(df$X, "integer")
+  expect_type(df$date, "integer")
+  expect_type(df$name, "character")
+  expect_type(df$code, "character")
+  expect_type(df$pop, "integer")
+  expect_type(df$pop_dfd, "double")
+  expect_type(df$bias, "double")
+  expect_type(df$map_bias, "double")
+  expect_false(anyNA(df$name))
+  expect_false(anyNA(df$code))
+  expect_true(all(grepl("^[EW][0-9]{8}$", df$code)))
+  expect_false(any(duplicated(df$code)))
+  expect_true(all(is.finite(df$pop)))
+  expect_true(all(is.finite(df$pop_dfd)))
+  expect_true(all(is.finite(df$bias)))
+  expect_true(all(is.finite(df$map_bias)))
+  expect_true(all(df$pop >= 0))
+  expect_true(all(df$pop_dfd >= 0))
+  expect_equal(nrow(df), 331L)
+}
+
 test_that("package data objects satisfy the debiasR contract", {
   check_od_contract(
     msoa_OD_travel2work,
@@ -103,6 +127,7 @@ test_that("package data objects satisfy the debiasR contract", {
     metadata$datasets$lad_covariates,
     "^[EW][0-9]{8}$"
   )
+  check_coverage_contract(coverage_lad)
   expect_true(all(unique(c(
     lad_OD_travel2work$origin,
     lad_OD_travel2work$destination
