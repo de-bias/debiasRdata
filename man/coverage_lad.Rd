@@ -5,16 +5,13 @@
 \alias{coverage_lad}
 \title{LAD mobile-phone coverage estimates}
 \format{
-A data frame with 331 rows and 8 variables:
+A data frame with 331 rows and 5 variables:
 \describe{
-  \item{X}{Integer. Source row index.}
   \item{date}{Integer. Reference year.}
   \item{name}{Character. LAD/LTLA name.}
   \item{code}{Character. LAD/LTLA area code.}
-  \item{pop}{Integer. Benchmark population count.}
-  \item{pop_dfd}{Numeric. Mobile-phone-derived population count.}
-  \item{bias}{Numeric. Coverage bias as a proportion.}
-  \item{map_bias}{Numeric. Coverage bias as a percentage.}
+  \item{population}{Integer. Benchmark population count.}
+  \item{user_count}{Numeric. Mobile-phone-derived population count.}
 }
 }
 \usage{
@@ -26,7 +23,9 @@ derived population counts with benchmark population counts.
 }
 \details{
 This dataset is packaged as lazy data and can be loaded with
-\code{data("coverage_lad", package = "debiasRdata")}.
+\code{data("coverage_lad", package = "debiasRdata")}. Coverage scores and
+coverage bias can be calculated from \code{population} and \code{user_count} using
+\code{debiasR::measure_bias()}.
 }
 \seealso{
 \link{lad_covariates}
