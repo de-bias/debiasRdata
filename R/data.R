@@ -218,6 +218,11 @@
 #'   \item{user_count}{Numeric. Mobile-phone-derived population count.}
 #' }
 #'
+#' @source DEBIAS bias-detection derived output
+#'   `lad-derived-population-counts.csv`. The packaged table keeps benchmark
+#'   `population`, renames `multiapp2_population` to `user_count`, sets `date`
+#'   to 2021, and maps LAD/LTLA codes from [lad_covariates] by area name.
+#'
 #' @details This dataset is packaged as lazy data and can be loaded with
 #'   `data("coverage_lad", package = "debiasRdata")`. Coverage scores and
 #'   coverage bias can be calculated from `population` and `user_count` using

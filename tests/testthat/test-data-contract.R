@@ -72,7 +72,7 @@ check_covariate_contract <- function(df, meta, area_regex) {
   expect_equal(nrow(df), meta$row_count)
 }
 
-check_coverage_contract <- function(df) {
+check_coverage_contract <- function(df, meta) {
   expect_s3_class(df, "data.frame")
   expect_named(df, c("date", "name", "code", "population", "user_count"))
   expect_type(df$date, "integer")
@@ -88,7 +88,7 @@ check_coverage_contract <- function(df) {
   expect_true(all(is.finite(df$user_count)))
   expect_true(all(df$population >= 0))
   expect_true(all(df$user_count >= 0))
-  expect_equal(nrow(df), 331L)
+  expect_equal(nrow(df), meta$row_count)
 }
 
 test_that("package data objects satisfy the debiasR contract", {
@@ -122,7 +122,10 @@ test_that("package data objects satisfy the debiasR contract", {
     metadata$datasets$lad_covariates,
     "^[EW][0-9]{8}$"
   )
-  check_coverage_contract(coverage_lad)
+  check_coverage_contract(
+    coverage_lad,
+    metadata$datasets$coverage_lad
+  )
   expect_true(all(unique(c(
     lad_OD_travel2work$origin,
     lad_OD_travel2work$destination
@@ -149,6 +152,7 @@ test_that("installed normalized CSV assets match recorded metadata", {
   lad_centroids_path <- debiasRdata_path("lad_centroids")
   msoa_covariates_path <- debiasRdata_path("msoa_covariates")
   lad_covariates_path <- debiasRdata_path("lad_covariates")
+  coverage_lad_path <- debiasRdata_path("coverage_lad")
 
   expect_true(file.exists(mpd_path))
   expect_true(file.exists(census_path))
@@ -157,6 +161,7 @@ test_that("installed normalized CSV assets match recorded metadata", {
   expect_true(file.exists(lad_centroids_path))
   expect_true(file.exists(msoa_covariates_path))
   expect_true(file.exists(lad_covariates_path))
+  expect_true(file.exists(coverage_lad_path))
   expect_equal(
     file_sha256(mpd_path),
     metadata$datasets$msoa_OD_travel2work$packaged_csv_sha256
@@ -184,6 +189,10 @@ test_that("installed normalized CSV assets match recorded metadata", {
   expect_equal(
     file_sha256(lad_covariates_path),
     metadata$datasets$lad_covariates$packaged_csv_sha256
+  )
+  expect_equal(
+    file_sha256(coverage_lad_path),
+    metadata$datasets$coverage_lad$packaged_csv_sha256
   )
 })
 

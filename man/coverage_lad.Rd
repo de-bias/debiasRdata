@@ -27,6 +27,12 @@ This dataset is packaged as lazy data and can be loaded with
 coverage bias can be calculated from \code{population} and \code{user_count} using
 \code{debiasR::measure_bias()}.
 }
+\source{
+DEBIAS bias-detection derived output \code{lad-derived-population-counts.csv}.
+The packaged table keeps benchmark \code{population}, renames
+\code{multiapp2_population} to \code{user_count}, sets \code{date} to 2021, and
+maps LAD/LTLA codes from \link{lad_covariates} by area name.
+}
 \seealso{
 \link{lad_covariates}
 }

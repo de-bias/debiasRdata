@@ -132,6 +132,17 @@ if (length(missing_covariate_sources) > 0L) {
   stop("Missing covariate source files: ", paste(missing_covariate_sources, collapse = ", "))
 }
 
+coverage_source_path <- find_first_existing(c(
+  file.path(repo_root, "data-raw", "source", "lad-derived-population-counts.csv"),
+  file.path(repo_root, "..", "bias-detection", "outputs", "manuscript-data", "lad-derived-population-counts.csv")
+))
+if (is.null(coverage_source_path)) {
+  stop(
+    "Coverage build requires lad-derived-population-counts.csv under ",
+    "data-raw/source or the sibling bias-detection outputs/manuscript-data directory."
+  )
+}
+
 covariate_columns <- c(
   "per_ukborn",
   "per_age_20.29",
@@ -239,6 +250,41 @@ validate_covariates <- function(df, name, area_regex) {
     if (any(!is.finite(df[[column]]) | df[[column]] < 0 | df[[column]] > 100)) {
       stop(name, "$", column, " must contain finite percentages between 0 and 100.")
     }
+  }
+  invisible(TRUE)
+}
+
+validate_coverage <- function(df, name) {
+  required <- c("date", "name", "code", "population", "user_count")
+  if (!identical(names(df), required)) {
+    stop(name, " must have columns: ", paste(required, collapse = ", "))
+  }
+  if (!is.integer(df$date)) {
+    stop(name, "$date must be integer.")
+  }
+  if (!is.character(df$name) || !is.character(df$code)) {
+    stop(name, "$name and $code must be character.")
+  }
+  if (!is.integer(df$population)) {
+    stop(name, "$population must be integer.")
+  }
+  if (!is.numeric(df$user_count)) {
+    stop(name, "$user_count must be numeric.")
+  }
+  if (anyNA(df$date) || anyNA(df$name) || anyNA(df$code)) {
+    stop(name, " must not contain missing dates, names, or area codes.")
+  }
+  if (any(!grepl("^[EW][0-9]{8}$", df$code))) {
+    stop(name, "$code contains codes outside the expected LAD/LTLA format.")
+  }
+  if (anyDuplicated(df$code) > 0L) {
+    stop(name, " must not contain duplicate area codes.")
+  }
+  if (any(!is.finite(df$population) | df$population < 0)) {
+    stop(name, "$population must contain finite non-negative counts.")
+  }
+  if (any(!is.finite(df$user_count) | df$user_count < 0)) {
+    stop(name, "$user_count must contain finite non-negative counts.")
   }
   invisible(TRUE)
 }
@@ -365,6 +411,46 @@ build_covariates <- function(path, source_columns) {
     out[[column]] <- suppressWarnings(as.numeric(raw[[source_columns[[column]]]]))
   }
   out <- out[order(out$area), , drop = FALSE]
+  row.names(out) <- NULL
+  out
+}
+
+build_coverage_lad <- function(path, lad_covariates) {
+  raw <- utils::read.csv(
+    path,
+    check.names = FALSE,
+    stringsAsFactors = FALSE
+  )
+  required_raw <- c("name", "population", "multiapp2_population")
+  missing_raw <- setdiff(required_raw, names(raw))
+  if (length(missing_raw) > 0L) {
+    stop("Missing coverage source columns: ", paste(missing_raw, collapse = ", "))
+  }
+  if (anyDuplicated(raw$name) > 0L) {
+    stop("Coverage source must not contain duplicate LAD/LTLA names.")
+  }
+  if (anyDuplicated(lad_covariates$name) > 0L) {
+    stop("lad_covariates names must be unique to map coverage_lad area codes.")
+  }
+
+  code <- lad_covariates$area[match(raw$name, lad_covariates$name)]
+  if (anyNA(code)) {
+    missing_names <- raw$name[is.na(code)]
+    stop(
+      "coverage_lad source names missing from lad_covariates: ",
+      paste(missing_names, collapse = ", ")
+    )
+  }
+
+  out <- data.frame(
+    date = rep(2021L, nrow(raw)),
+    name = as.character(raw$name),
+    code = as.character(code),
+    population = as.integer(raw$population),
+    user_count = suppressWarnings(as.numeric(raw$multiapp2_population)),
+    stringsAsFactors = FALSE
+  )
+  out <- out[order(out$code), , drop = FALSE]
   row.names(out) <- NULL
   out
 }
@@ -619,6 +705,9 @@ if (length(missing_lad_covariates) > 0L) {
   )
 }
 
+coverage_lad <- build_coverage_lad(coverage_source_path, lad_covariates)
+validate_coverage(coverage_lad, "coverage_lad")
+
 save(
   msoa_OD_travel2work,
   file = file.path(repo_root, "data", "msoa_OD_travel2work.rda"),
@@ -654,6 +743,11 @@ save(
   file = file.path(repo_root, "data", "lad_covariates.rda"),
   compress = "xz"
 )
+save(
+  coverage_lad,
+  file = file.path(repo_root, "data", "coverage_lad.rda"),
+  compress = "xz"
+)
 
 mpd_extdata_path <- file.path(repo_root, "inst", "extdata", "msoa_OD_travel2work.csv.gz")
 census_extdata_path <- file.path(repo_root, "inst", "extdata", "census_msoa_OD_travel2work.csv.gz")
@@ -662,6 +756,7 @@ lad_census_extdata_path <- file.path(repo_root, "inst", "extdata", "census_lad_O
 lad_centroids_extdata_path <- file.path(repo_root, "inst", "extdata", "lad_centroids.csv.gz")
 msoa_covariates_extdata_path <- file.path(repo_root, "inst", "extdata", "msoa_covariates.csv.gz")
 lad_covariates_extdata_path <- file.path(repo_root, "inst", "extdata", "lad_covariates.csv.gz")
+coverage_lad_extdata_path <- file.path(repo_root, "inst", "extdata", "coverage_lad.csv.gz")
 write_csv_gz(msoa_OD_travel2work, mpd_extdata_path)
 write_csv_gz(census_msoa_OD_travel2work, census_extdata_path)
 write_csv_gz(lad_OD_travel2work, lad_mpd_extdata_path)
@@ -669,6 +764,7 @@ write_csv_gz(census_lad_OD_travel2work, lad_census_extdata_path)
 write_csv_gz(lad_centroids, lad_centroids_extdata_path)
 write_csv_gz(msoa_covariates, msoa_covariates_extdata_path)
 write_csv_gz(lad_covariates, lad_covariates_extdata_path)
+write_csv_gz(coverage_lad, coverage_lad_extdata_path)
 
 metadata <- list(
   package = "debiasRdata",
@@ -818,6 +914,36 @@ metadata <- list(
         "Renamed source column per_age_20-29 to label-5/R-facing name per_age_20.29.",
         "Coerced year to integer and covariates to numeric percentages.",
         "Validated unique LAD/LTLA area codes, non-missing identifiers, finite covariates, and coverage of packaged LAD/LTLA OD areas."
+      )
+    ),
+    coverage_lad = list(
+      title = "LAD mobile-phone coverage estimates",
+      object_name = "coverage_lad",
+      source_institution = "DEBIAS project bias-detection analysis output",
+      source_file_name = "lad-derived-population-counts.csv",
+      source_file_size_bytes = file_size(coverage_source_path),
+      source_sha256 = file_sha256(coverage_source_path),
+      source_access_note = paste(
+        "Build uses a local derived CSV from data-raw/source when present,",
+        "otherwise from the sibling bias-detection outputs/manuscript-data directory."
+      ),
+      source_license = "Mixed derived data",
+      source_license_note = paste(
+        "Benchmark population counts are ONS-derived.",
+        "Active-user counts are project mobile-phone-derived analysis outputs."
+      ),
+      benchmark_population_column = "population",
+      active_user_column = "multiapp2_population",
+      code_lookup_dataset = "lad_covariates",
+      packaged_metadata("coverage_lad", coverage_lad, coverage_lad_extdata_path),
+      transformations = c(
+        "Read lad-derived-population-counts.csv from the local DEBIAS bias-detection derived output.",
+        "Kept name, population, and multiapp2_population.",
+        "Set date to 2021.",
+        "Matched LAD/LTLA area codes from lad_covariates by LAD/LTLA name.",
+        "Renamed multiapp2_population to user_count.",
+        "Coerced population to integer and user_count to numeric.",
+        "Validated unique LAD/LTLA codes, non-missing identifiers, and finite non-negative population and user counts."
       )
     ),
     lad_centroids = list(
