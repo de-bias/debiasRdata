@@ -203,3 +203,30 @@
 #'
 #' @seealso [lad_OD_travel2work], [census_lad_OD_travel2work]
 "lad_covariates"
+
+#' LAD mobile-phone coverage estimates
+#'
+#' Local Authority District (LAD) coverage estimates comparing mobile-phone
+#' derived population counts with benchmark population counts.
+#'
+#' @format A data frame with 331 rows and 5 variables:
+#' \describe{
+#'   \item{date}{Integer. Reference year.}
+#'   \item{name}{Character. LAD/LTLA name.}
+#'   \item{code}{Character. LAD/LTLA area code.}
+#'   \item{population}{Integer. Benchmark population count.}
+#'   \item{user_count}{Numeric. Mobile-phone-derived population count.}
+#' }
+#'
+#' @source DEBIAS bias-detection derived output
+#'   `lad-derived-population-counts.csv`. The packaged table keeps benchmark
+#'   `population`, renames `multiapp2_population` to `user_count`, sets `date`
+#'   to 2021, and maps LAD/LTLA codes from [lad_covariates] by area name.
+#'
+#' @details This dataset is packaged as lazy data and can be loaded with
+#'   `data("coverage_lad", package = "debiasRdata")`. Coverage scores and
+#'   coverage bias can be calculated from `population` and `user_count` using
+#'   `debiasR::measure_bias()`.
+#'
+#' @seealso [lad_covariates]
+"coverage_lad"

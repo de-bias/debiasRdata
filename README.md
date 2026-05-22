@@ -48,6 +48,9 @@ distance matrix.
 `msoa_covariates` and `lad_covariates` contain selected Census 2021
 topic-summary covariates for MSOA and LAD/LTLA areas.
 
+`coverage_lad` contains LAD/LTLA benchmark population counts and mobile-phone-
+derived active-user counts for coverage-bias examples.
+
 The four OD datasets use the same normalized schema:
 
 | Column | Type | Meaning |
@@ -71,6 +74,16 @@ The two covariate datasets use this schema:
 | `per_NS_SeC_L13_routine` | numeric | Percentage in NS-SeC L13 routine occupations |
 | `rural_pct` | numeric | Percentage rural |
 
+The coverage dataset uses this schema:
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `date` | integer | Reference year |
+| `name` | character | LAD/LTLA name |
+| `code` | character | LAD/LTLA code |
+| `population` | integer | Benchmark population count |
+| `user_count` | numeric | Mobile-phone-derived active-user count |
+
 ## Usage
 
 ```r
@@ -83,6 +96,7 @@ head(census_lad_OD_travel2work)
 head(lad_centroids)
 head(msoa_covariates)
 head(lad_covariates)
+head(coverage_lad)
 ```
 
 `debiasR` consumes these objects conditionally:
@@ -105,6 +119,7 @@ debiasRdata_path("census_lad_OD_travel2work")
 debiasRdata_path("lad_centroids")
 debiasRdata_path("msoa_covariates")
 debiasRdata_path("lad_covariates")
+debiasRdata_path("coverage_lad")
 ```
 
 The helper only locates installed files. It does not download data during
@@ -173,6 +188,12 @@ The covariate tables are derived from:
   to `name`, and `date` to `year`; the seven requested label-5 covariates were
   retained; source column `per_age_20-29` was renamed to the label-5/R-facing
   name `per_age_20.29`.
+
+The LAD coverage table is derived from the DEBIAS bias-detection analysis output
+`lad-derived-population-counts.csv`. The packaged table keeps the benchmark
+`population` column and the mobile-phone-derived `multiapp2_population` column,
+renames `multiapp2_population` to `user_count`, sets `date` to 2021, and maps
+LAD/LTLA codes from `lad_covariates` by area name.
 
 Build metadata, checksums, row counts, and transformation notes are recorded in
 `inst/metadata/source-metadata.json`.

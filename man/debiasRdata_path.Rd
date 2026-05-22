@@ -10,7 +10,8 @@ debiasRdata_path(name)
 \item{name}{Character scalar naming a known packaged asset. Accepted values
 are \code{"msoa_OD_travel2work"}, \code{"census_msoa_OD_travel2work"},
 \code{"lad_OD_travel2work"}, \code{"census_lad_OD_travel2work"}, and
-\code{"lad_centroids"}, \code{"msoa_covariates"}, and \code{"lad_covariates"}.}
+\code{"lad_centroids"}, \code{"msoa_covariates"}, \code{"lad_covariates"}, and
+\code{"coverage_lad"}.}
 }
 \value{
 A character scalar containing the installed file path.

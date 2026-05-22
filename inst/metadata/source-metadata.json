@@ -272,6 +272,35 @@
       },
       "transformations": ["Read combined-data-lad.csv from the local Census 2021 topic-summary covariate source.", "Selected the requested covariates using dictionary.csv var_label5 names.", "Renamed geography.code to area, geography to name, and date to year.", "Kept per_ukborn, per_age_20.29, per_age_70plus, per_level4, per_hh_no_centralheat, per_NS_SeC_L13_routine, and rural_pct.", "Renamed source column per_age_20-29 to label-5/R-facing name per_age_20.29.", "Coerced year to integer and covariates to numeric percentages.", "Validated unique LAD/LTLA area codes, non-missing identifiers, finite covariates, and coverage of packaged LAD/LTLA OD areas."]
     },
+    "coverage_lad": {
+      "title": "LAD mobile-phone coverage estimates",
+      "object_name": "coverage_lad",
+      "source_institution": "DEBIAS project bias-detection analysis output",
+      "source_file_name": "lad-derived-population-counts.csv",
+      "source_file_size_bytes": 29025,
+      "source_sha256": "e8e6d0bc4b9bb146f713c9ce6ab882316569a79d4664a9e7e7b0dcf29804e7a8",
+      "source_access_note": "Build uses a local derived CSV from data-raw/source when present, otherwise from the sibling bias-detection outputs/manuscript-data directory.",
+      "source_license": "Mixed derived data",
+      "source_license_note": "Benchmark population counts are ONS-derived. Active-user counts are project mobile-phone-derived analysis outputs.",
+      "benchmark_population_column": "population",
+      "active_user_column": "multiapp2_population",
+      "code_lookup_dataset": "lad_covariates",
+      "packaged_csv_file": "inst/extdata/coverage_lad.csv.gz",
+      "packaged_csv_size_bytes": 5608,
+      "packaged_csv_sha256": "9cbbf8291deef37d4406811cb58feefa395887586ec27b6ddb6e863e7ed096dd",
+      "packaged_rda_file": "data/coverage_lad.rda",
+      "packaged_rda_size_bytes": 4432,
+      "packaged_rda_sha256": "af74b3c676cc8c037896a933f5e61c1c01dda030f0927d9e1230aa13123d3095",
+      "row_count": 331,
+      "columns": {
+        "date": "integer",
+        "name": "character",
+        "code": "character",
+        "population": "integer",
+        "user_count": "numeric"
+      },
+      "transformations": ["Read lad-derived-population-counts.csv from the local DEBIAS bias-detection derived output.", "Kept name, population, and multiapp2_population.", "Set date to 2021.", "Matched LAD/LTLA area codes from lad_covariates by LAD/LTLA name.", "Renamed multiapp2_population to user_count.", "Coerced population to integer and user_count to numeric.", "Validated unique LAD/LTLA codes, non-missing identifiers, and finite non-negative population and user counts."]
+    },
     "lad_centroids": {
       "title": "LAD centroid coordinates",
       "object_name": "lad_centroids",
