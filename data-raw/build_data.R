@@ -919,7 +919,8 @@ metadata <- list(
     coverage_lad = list(
       title = "LAD mobile-phone coverage estimates",
       object_name = "coverage_lad",
-      source_institution = "DEBIAS project bias-detection analysis output",
+      source_institution = "Zenodo mobile-phone-derived travel-to-work data release",
+      source_record_url = "https://doi.org/10.5281/zenodo.13327082",
       source_file_name = "lad-derived-population-counts.csv",
       source_file_size_bytes = file_size(coverage_source_path),
       source_sha256 = file_sha256(coverage_source_path),
@@ -927,17 +928,25 @@ metadata <- list(
         "Build uses a local derived CSV from data-raw/source when present,",
         "otherwise from the sibling bias-detection outputs/manuscript-data directory."
       ),
-      source_license = "Mixed derived data",
+      source_license = "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      source_license_url = "https://creativecommons.org/licenses/by/4.0/",
       source_license_note = paste(
-        "Benchmark population counts are ONS-derived.",
-        "Active-user counts are project mobile-phone-derived analysis outputs."
+        "Active-user counts are derived from the same CC BY 4.0 Zenodo",
+        "mobile-phone-derived data release used for the packaged observed",
+        "travel-to-work OD assets. Benchmark population counts are ONS-derived",
+        "under the Open Government Licence v3.0."
+      ),
+      privacy_release_note = paste(
+        "The packaged table contains LAD/LTLA-level aggregate counts only.",
+        "It does not contain individual records, device identifiers, raw",
+        "trajectories, or raw mobile-phone data."
       ),
       benchmark_population_column = "population",
       active_user_column = "multiapp2_population",
       code_lookup_dataset = "lad_covariates",
       packaged_metadata("coverage_lad", coverage_lad, coverage_lad_extdata_path),
       transformations = c(
-        "Read lad-derived-population-counts.csv from the local DEBIAS bias-detection derived output.",
+        "Read LAD-level aggregate active-user coverage counts derived from the Zenodo mobile-phone-derived data release.",
         "Kept name, population, and multiapp2_population.",
         "Set date to 2021.",
         "Matched LAD/LTLA area codes from lad_covariates by LAD/LTLA name.",
