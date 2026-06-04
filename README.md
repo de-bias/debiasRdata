@@ -8,17 +8,23 @@ small, method-focused, and CRAN-friendly.
 The package supplies documented data assets only. Bias adjustment, modelling,
 validation, and example-data loading logic live in `debiasR`.
 
+Contributions are made through pull requests. See
+[`CONTRIBUTING.md`](CONTRIBUTING.md) for the review workflow and data-release
+checks.
+
 ## Installation
 
-Authorized users can install the package from GitHub:
+Install the package from GitHub with `pak`:
+
+```r
+pak::pak("de-bias/debiasRdata")
+```
+
+If you do not use `pak`, install with `remotes` instead:
 
 ```r
 remotes::install_github("de-bias/debiasRdata")
 ```
-
-The repository is private while the package is being reviewed. Collaborators
-need access to the `de-bias` GitHub organization or a GitHub personal access
-token available to R through `GITHUB_PAT`.
 
 ## Included datasets
 
@@ -189,11 +195,14 @@ The covariate tables are derived from:
   retained; source column `per_age_20-29` was renamed to the label-5/R-facing
   name `per_age_20.29`.
 
-The LAD coverage table is derived from the DEBIAS bias-detection analysis output
-`lad-derived-population-counts.csv`. The packaged table keeps the benchmark
-`population` column and the mobile-phone-derived `multiapp2_population` column,
-renames `multiapp2_population` to `user_count`, sets `date` to 2021, and maps
-LAD/LTLA codes from `lad_covariates` by area name.
+The LAD coverage table is derived from the same Zenodo mobile-phone-derived data
+release used for the packaged observed travel-to-work OD assets, licensed under
+Creative Commons Attribution 4.0 International (CC BY 4.0). The packaged table
+keeps benchmark `population` counts, renames the LAD-level aggregate active-user
+count to `user_count`, sets `date` to 2021, and maps LAD/LTLA codes from
+`lad_covariates` by area name. It contains LAD/LTLA-level aggregate counts only;
+it does not contain individual records, device identifiers, raw trajectories, or
+raw mobile-phone data.
 
 Build metadata, checksums, row counts, and transformation notes are recorded in
 `inst/metadata/source-metadata.json`.

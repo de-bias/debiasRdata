@@ -11,27 +11,32 @@ A data frame with 331 rows and 5 variables:
   \item{name}{Character. LAD/LTLA name.}
   \item{code}{Character. LAD/LTLA area code.}
   \item{population}{Integer. Benchmark population count.}
-  \item{user_count}{Numeric. Mobile-phone-derived population count.}
+  \item{user_count}{Numeric. LAD/LTLA-level aggregate active-user count.}
 }
 }
 \usage{
 coverage_lad
 }
 \description{
-Local Authority District (LAD) coverage estimates comparing mobile-phone
-derived population counts with benchmark population counts.
+Local Authority District (LAD) coverage estimates comparing aggregate
+mobile-phone-derived active-user counts with benchmark population counts.
 }
 \details{
 This dataset is packaged as lazy data and can be loaded with
 \code{data("coverage_lad", package = "debiasRdata")}. Coverage scores and
 coverage bias can be calculated from \code{population} and \code{user_count} using
-\code{debiasR::measure_bias()}.
+\code{debiasR::measure_bias()}. The table contains LAD/LTLA-level aggregate
+counts only; it does not contain individual records, device identifiers, raw
+trajectories, or raw mobile-phone data.
 }
 \source{
-DEBIAS bias-detection derived output \code{lad-derived-population-counts.csv}.
-The packaged table keeps benchmark \code{population}, renames
-\code{multiapp2_population} to \code{user_count}, sets \code{date} to 2021, and
-maps LAD/LTLA codes from \link{lad_covariates} by area name.
+The active-user counts are derived from the same Zenodo mobile-phone-derived
+data release used for the packaged observed travel-to-work OD assets:
+\url{https://doi.org/10.5281/zenodo.13327082}, licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0). The packaged table keeps benchmark
+\code{population}, renames the LAD-level aggregate active-user count to
+\code{user_count}, sets \code{date} to 2021, and maps LAD/LTLA codes from
+\link{lad_covariates} by area name.
 }
 \seealso{
 \link{lad_covariates}

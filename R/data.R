@@ -206,8 +206,8 @@
 
 #' LAD mobile-phone coverage estimates
 #'
-#' Local Authority District (LAD) coverage estimates comparing mobile-phone
-#' derived population counts with benchmark population counts.
+#' Local Authority District (LAD) coverage estimates comparing aggregate
+#' mobile-phone-derived active-user counts with benchmark population counts.
 #'
 #' @format A data frame with 331 rows and 5 variables:
 #' \describe{
@@ -215,18 +215,23 @@
 #'   \item{name}{Character. LAD/LTLA name.}
 #'   \item{code}{Character. LAD/LTLA area code.}
 #'   \item{population}{Integer. Benchmark population count.}
-#'   \item{user_count}{Numeric. Mobile-phone-derived population count.}
+#'   \item{user_count}{Numeric. LAD/LTLA-level aggregate active-user count.}
 #' }
 #'
-#' @source DEBIAS bias-detection derived output
-#'   `lad-derived-population-counts.csv`. The packaged table keeps benchmark
-#'   `population`, renames `multiapp2_population` to `user_count`, sets `date`
-#'   to 2021, and maps LAD/LTLA codes from [lad_covariates] by area name.
+#' @source The active-user counts are derived from the same Zenodo
+#'   mobile-phone-derived data release used for the packaged observed
+#'   travel-to-work OD assets: <https://doi.org/10.5281/zenodo.13327082>,
+#'   licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+#'   The packaged table keeps benchmark `population`, renames the LAD-level
+#'   aggregate active-user count to `user_count`, sets `date` to 2021, and maps
+#'   LAD/LTLA codes from [lad_covariates] by area name.
 #'
 #' @details This dataset is packaged as lazy data and can be loaded with
 #'   `data("coverage_lad", package = "debiasRdata")`. Coverage scores and
 #'   coverage bias can be calculated from `population` and `user_count` using
-#'   `debiasR::measure_bias()`.
+#'   `debiasR::measure_bias()`. The table contains LAD/LTLA-level aggregate
+#'   counts only; it does not contain individual records, device identifiers,
+#'   raw trajectories, or raw mobile-phone data.
 #'
 #' @seealso [lad_covariates]
 "coverage_lad"
