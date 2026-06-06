@@ -133,6 +133,34 @@
 #' @seealso [lad_OD_travel2work]
 "lad_centroids"
 
+#' MSOA centroid coordinates
+#'
+#' Centroid coordinates for Middle Layer Super Output Areas (MSOAs), used by
+#' `debiasR` to compute selected-area empirical distance tables without
+#' packaging a full origin-destination distance matrix.
+#'
+#' @format A data frame with 7,264 rows and 6 variables:
+#' \describe{
+#'   \item{area}{Character. MSOA21 area code.}
+#'   \item{name}{Character. MSOA name.}
+#'   \item{easting}{Numeric. British National Grid easting.}
+#'   \item{northing}{Numeric. British National Grid northing.}
+#'   \item{longitude}{Numeric. Longitude in decimal degrees.}
+#'   \item{latitude}{Numeric. Latitude in decimal degrees.}
+#' }
+#'
+#' @source Local DEBIAS geography centroid input `msoa_centroids.rds`,
+#'   available under the Open Government Licence v3.0.
+#'
+#' @details The packaged table keeps the centroid schema used for
+#'   [lad_centroids]. Area identifiers are valid England/Wales MSOA codes and
+#'   cover the packaged MSOA travel-to-work OD assets. It is not a full OD
+#'   distance table; `debiasR` can compute distances for selected MSOA areas at
+#'   example-load time.
+#'
+#' @seealso [msoa_OD_travel2work], [census_msoa_OD_travel2work]
+"msoa_centroids"
+
 #' Census 2021 MSOA covariates
 #'
 #' Selected Census 2021 topic-summary covariates for Middle Layer Super Output
@@ -235,3 +263,35 @@
 #'
 #' @seealso [lad_covariates]
 "coverage_lad"
+
+#' MSOA mobile-phone coverage estimates
+#'
+#' Middle Layer Super Output Area (MSOA) coverage estimates comparing aggregate
+#' mobile-phone-derived active-user counts with benchmark population counts.
+#'
+#' @format A data frame with 7,264 rows and 5 variables:
+#' \describe{
+#'   \item{date}{Integer. Reference year.}
+#'   \item{name}{Character. MSOA name.}
+#'   \item{code}{Character. MSOA21 area code.}
+#'   \item{population}{Integer. Benchmark population count.}
+#'   \item{user_count}{Numeric. MSOA-level aggregate active-user count.}
+#' }
+#'
+#' @source Local DEBIAS active-population-bias derived output
+#'   `coverage_msoa.rda`. The active-user counts are derived from the same
+#'   Zenodo mobile-phone-derived data release used for the packaged observed
+#'   travel-to-work OD assets: <https://doi.org/10.5281/zenodo.13327082>,
+#'   licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+#'   Benchmark population counts are ONS-derived under the Open Government
+#'   Licence v3.0.
+#'
+#' @details This dataset is packaged as lazy data and can be loaded with
+#'   `data("coverage_msoa", package = "debiasRdata")`. Coverage scores and
+#'   coverage bias can be calculated from `population` and `user_count` using
+#'   `debiasR::measure_bias()`. The table contains MSOA-level aggregate counts
+#'   only; it does not contain individual records, device identifiers, raw
+#'   trajectories, or raw mobile-phone data.
+#'
+#' @seealso [msoa_covariates], [coverage_lad]
+"coverage_msoa"

@@ -28,6 +28,7 @@ census_topic_summary_url <- "https://www.ons.gov.uk/census/aboutcensus/censuspro
 local_census_root <- "/Volumes/DEBIAS/data/inputs/census/odwp01ew"
 local_lookup_root <- "/Volumes/DEBIAS/data/inputs/geographies/lookup21ew"
 local_boundary_root <- "/Volumes/DEBIAS/data/inputs/geographies/boundaries"
+local_centroid_root <- "/Volumes/DEBIAS/data/inputs/geographies/centroids"
 local_covariate_roots <- c(
   "/Volumes/rdm04/DEBIAS/data/inputs/census/census2021-ts",
   "/Volumes/DEBIAS/data/inputs/census/census2021-ts"
@@ -140,6 +141,40 @@ if (is.null(coverage_source_path)) {
   stop(
     "Coverage build requires lad-derived-population-counts.csv under ",
     "data-raw/source or the sibling bias-detection outputs/manuscript-data directory."
+  )
+}
+
+msoa_coverage_source_path <- find_first_existing(c(
+  file.path(repo_root, "data-raw", "source", "coverage_msoa.rda"),
+  file.path(
+    "/Volumes/DEBIAS",
+    "data",
+    "outputs",
+    "mapp2",
+    "census-month",
+    "populations",
+    "active-population-bias",
+    "coverage_msoa.rda"
+  )
+))
+if (is.null(msoa_coverage_source_path)) {
+  stop(
+    "MSOA coverage build requires coverage_msoa.rda under data-raw/source ",
+    "or /Volumes/DEBIAS/data/outputs/mapp2/census-month/populations/",
+    "active-population-bias."
+  )
+}
+
+msoa_centroids_source_path <- find_first_existing(c(
+  file.path(repo_root, "data-raw", "source", "msoa_centroids.rds"),
+  file.path(local_centroid_root, "msoa_centroids.rds")
+))
+if (is.null(msoa_centroids_source_path)) {
+  stop(
+    "MSOA centroid build requires msoa_centroids.rds under data-raw/source ",
+    "or ",
+    local_centroid_root,
+    "."
   )
 }
 
@@ -348,6 +383,29 @@ build_lad_centroids <- function(path) {
   out
 }
 
+build_msoa_centroids <- function(path) {
+  raw <- readRDS(path)
+  required <- c("area", "name", "easting", "northing", "longitude", "latitude")
+  missing_raw <- setdiff(required, names(raw))
+  if (length(missing_raw) > 0L) {
+    stop("Missing MSOA centroid source columns: ", paste(missing_raw, collapse = ", "))
+  }
+
+  out <- data.frame(
+    area = as.character(raw$area),
+    name = as.character(raw$name),
+    easting = suppressWarnings(as.numeric(raw$easting)),
+    northing = suppressWarnings(as.numeric(raw$northing)),
+    longitude = suppressWarnings(as.numeric(raw$longitude)),
+    latitude = suppressWarnings(as.numeric(raw$latitude)),
+    stringsAsFactors = FALSE
+  )
+  out <- out[grepl("^[EW][0-9]{8}$", out$area), , drop = FALSE]
+  out <- out[order(out$area), , drop = FALSE]
+  row.names(out) <- NULL
+  out
+}
+
 read_covariate_dictionary <- function(path) {
   dictionary <- utils::read.csv(
     path,
@@ -450,6 +508,34 @@ build_coverage_lad <- function(path, lad_covariates) {
     user_count = suppressWarnings(as.numeric(raw$multiapp2_population)),
     stringsAsFactors = FALSE
   )
+  out <- out[order(out$code), , drop = FALSE]
+  row.names(out) <- NULL
+  out
+}
+
+build_coverage_msoa <- function(path) {
+  env <- new.env(parent = emptyenv())
+  load(path, envir = env)
+  if (!exists("coverage_msoa", envir = env, inherits = FALSE)) {
+    stop("MSOA coverage source must contain an object named coverage_msoa.")
+  }
+
+  raw <- get("coverage_msoa", envir = env, inherits = FALSE)
+  required_raw <- c("date", "MSOA21CD", "name", "population", "user_count")
+  missing_raw <- setdiff(required_raw, names(raw))
+  if (length(missing_raw) > 0L) {
+    stop("Missing MSOA coverage source columns: ", paste(missing_raw, collapse = ", "))
+  }
+
+  out <- data.frame(
+    date = as.integer(raw$date),
+    name = as.character(raw$name),
+    code = as.character(raw$MSOA21CD),
+    population = as.integer(raw$population),
+    user_count = suppressWarnings(as.numeric(raw$user_count)),
+    stringsAsFactors = FALSE
+  )
+  out <- out[!is.na(out$code) & grepl("^[EW][0-9]{8}$", out$code), , drop = FALSE]
   out <- out[order(out$code), , drop = FALSE]
   row.names(out) <- NULL
   out
@@ -595,6 +681,9 @@ if (length(missing_lad_centroids) > 0L) {
   )
 }
 
+msoa_centroids <- build_msoa_centroids(msoa_centroids_source_path)
+validate_centroids(msoa_centroids, "msoa_centroids")
+
 census_raw <- read_csv_or_zip_member(
   path = census_msoa_source_path,
   zip_path = census_zip_path,
@@ -708,6 +797,36 @@ if (length(missing_lad_covariates) > 0L) {
 coverage_lad <- build_coverage_lad(coverage_source_path, lad_covariates)
 validate_coverage(coverage_lad, "coverage_lad")
 
+coverage_msoa <- build_coverage_msoa(msoa_coverage_source_path)
+validate_coverage(coverage_msoa, "coverage_msoa")
+
+missing_msoa_centroids <- setdiff(
+  unique(c(
+    msoa_OD_travel2work$origin,
+    msoa_OD_travel2work$destination,
+    census_msoa_OD_travel2work$origin,
+    census_msoa_OD_travel2work$destination
+  )),
+  msoa_centroids$area
+)
+if (length(missing_msoa_centroids) > 0L) {
+  stop(
+    "msoa_centroids is missing MSOA codes used by packaged OD assets: ",
+    paste(missing_msoa_centroids, collapse = ", ")
+  )
+}
+
+missing_msoa_coverage <- setdiff(msoa_covariates$area, coverage_msoa$code)
+extra_msoa_coverage <- setdiff(coverage_msoa$code, msoa_covariates$area)
+if (length(missing_msoa_coverage) > 0L || length(extra_msoa_coverage) > 0L) {
+  stop(
+    "coverage_msoa codes must match msoa_covariates areas. Missing: ",
+    paste(missing_msoa_coverage, collapse = ", "),
+    "; extra: ",
+    paste(extra_msoa_coverage, collapse = ", ")
+  )
+}
+
 save(
   msoa_OD_travel2work,
   file = file.path(repo_root, "data", "msoa_OD_travel2work.rda"),
@@ -734,6 +853,11 @@ save(
   compress = "xz"
 )
 save(
+  msoa_centroids,
+  file = file.path(repo_root, "data", "msoa_centroids.rda"),
+  compress = "xz"
+)
+save(
   msoa_covariates,
   file = file.path(repo_root, "data", "msoa_covariates.rda"),
   compress = "xz"
@@ -748,23 +872,32 @@ save(
   file = file.path(repo_root, "data", "coverage_lad.rda"),
   compress = "xz"
 )
+save(
+  coverage_msoa,
+  file = file.path(repo_root, "data", "coverage_msoa.rda"),
+  compress = "xz"
+)
 
 mpd_extdata_path <- file.path(repo_root, "inst", "extdata", "msoa_OD_travel2work.csv.gz")
 census_extdata_path <- file.path(repo_root, "inst", "extdata", "census_msoa_OD_travel2work.csv.gz")
 lad_mpd_extdata_path <- file.path(repo_root, "inst", "extdata", "lad_OD_travel2work.csv.gz")
 lad_census_extdata_path <- file.path(repo_root, "inst", "extdata", "census_lad_OD_travel2work.csv.gz")
 lad_centroids_extdata_path <- file.path(repo_root, "inst", "extdata", "lad_centroids.csv.gz")
+msoa_centroids_extdata_path <- file.path(repo_root, "inst", "extdata", "msoa_centroids.csv.gz")
 msoa_covariates_extdata_path <- file.path(repo_root, "inst", "extdata", "msoa_covariates.csv.gz")
 lad_covariates_extdata_path <- file.path(repo_root, "inst", "extdata", "lad_covariates.csv.gz")
 coverage_lad_extdata_path <- file.path(repo_root, "inst", "extdata", "coverage_lad.csv.gz")
+coverage_msoa_extdata_path <- file.path(repo_root, "inst", "extdata", "coverage_msoa.csv.gz")
 write_csv_gz(msoa_OD_travel2work, mpd_extdata_path)
 write_csv_gz(census_msoa_OD_travel2work, census_extdata_path)
 write_csv_gz(lad_OD_travel2work, lad_mpd_extdata_path)
 write_csv_gz(census_lad_OD_travel2work, lad_census_extdata_path)
 write_csv_gz(lad_centroids, lad_centroids_extdata_path)
+write_csv_gz(msoa_centroids, msoa_centroids_extdata_path)
 write_csv_gz(msoa_covariates, msoa_covariates_extdata_path)
 write_csv_gz(lad_covariates, lad_covariates_extdata_path)
 write_csv_gz(coverage_lad, coverage_lad_extdata_path)
+write_csv_gz(coverage_msoa, coverage_msoa_extdata_path)
 
 metadata <- list(
   package = "debiasRdata",
@@ -955,6 +1088,43 @@ metadata <- list(
         "Validated unique LAD/LTLA codes, non-missing identifiers, and finite non-negative population and user counts."
       )
     ),
+    coverage_msoa = list(
+      title = "MSOA mobile-phone coverage estimates",
+      object_name = "coverage_msoa",
+      source_institution = "DEBIAS active-population-bias derived outputs",
+      source_file_name = basename(msoa_coverage_source_path),
+      source_file_size_bytes = file_size(msoa_coverage_source_path),
+      source_sha256 = file_sha256(msoa_coverage_source_path),
+      source_access_note = paste(
+        "Build uses a local derived RDA from data-raw/source when present,",
+        "otherwise from /Volumes/DEBIAS/data/outputs/mapp2/census-month/",
+        "populations/active-population-bias."
+      ),
+      source_license = "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      source_license_url = "https://creativecommons.org/licenses/by/4.0/",
+      source_license_note = paste(
+        "Active-user counts are derived from the same CC BY 4.0 Zenodo",
+        "mobile-phone-derived data release used for the packaged observed",
+        "travel-to-work OD assets. Benchmark population counts are ONS-derived",
+        "under the Open Government Licence v3.0."
+      ),
+      privacy_release_note = paste(
+        "The packaged table contains MSOA-level aggregate counts only.",
+        "It does not contain individual records, device identifiers, raw",
+        "trajectories, or raw mobile-phone data."
+      ),
+      benchmark_population_column = "population",
+      active_user_column = "user_count",
+      packaged_metadata("coverage_msoa", coverage_msoa, coverage_msoa_extdata_path),
+      transformations = c(
+        "Read MSOA-level aggregate active-user coverage counts from coverage_msoa.rda.",
+        "Kept date, MSOA21CD, name, population, and user_count.",
+        "Renamed MSOA21CD to code.",
+        "Removed rows without valid England/Wales MSOA codes.",
+        "Coerced date and population to integer and user_count to numeric.",
+        "Validated unique MSOA codes, non-missing identifiers, finite non-negative population and user counts, and exact code coverage against msoa_covariates."
+      )
+    ),
     lad_centroids = list(
       title = "LAD centroid coordinates",
       object_name = "lad_centroids",
@@ -973,6 +1143,28 @@ metadata <- list(
         "Renamed BNG_E and BNG_N to easting and northing.",
         "Renamed LONG and LAT to longitude and latitude.",
         "Validated unique area identifiers and finite coordinate values."
+      )
+    ),
+    msoa_centroids = list(
+      title = "MSOA centroid coordinates",
+      object_name = "msoa_centroids",
+      source_institution = "DEBIAS geography centroid inputs",
+      source_file_name = basename(msoa_centroids_source_path),
+      source_file_size_bytes = file_size(msoa_centroids_source_path),
+      source_sha256 = file_sha256(msoa_centroids_source_path),
+      source_access_note = paste(
+        "Build uses a local RDS from data-raw/source when present,",
+        "otherwise from /Volumes/DEBIAS/data/inputs/geographies/centroids."
+      ),
+      source_license = "Open Government Licence v3.0",
+      source_license_url = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      packaged_metadata("msoa_centroids", msoa_centroids, msoa_centroids_extdata_path),
+      transformations = c(
+        "Read msoa_centroids.rds from the local DEBIAS geography centroid input.",
+        "Kept area, name, easting, northing, longitude, and latitude.",
+        "Kept only valid England/Wales MSOA codes.",
+        "Coerced coordinate columns to numeric.",
+        "Validated unique area identifiers, finite coordinate values, and coverage of packaged MSOA OD areas."
       )
     )
   ),

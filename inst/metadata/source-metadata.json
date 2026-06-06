@@ -1,7 +1,7 @@
 {
   "package": "debiasRdata",
-  "build_date": "2026-05-18",
-  "built_with": "R version 4.4.2 (2024-10-31)",
+  "build_date": "2026-06-06",
+  "built_with": "R version 4.5.2 (2025-10-31)",
   "datasets": {
     "msoa_OD_travel2work": {
       "title": "Mobile-phone-derived MSOA travel-to-work OD flows",
@@ -26,7 +26,15 @@
         "destination": "character",
         "flow": "numeric"
       },
-      "transformations": ["Renamed MSOA21CD_home to origin.", "Renamed MSOA21CD_work to destination.", "Renamed count to flow and coerced to numeric.", "Removed county columns.", "Kept only valid England/Wales MSOA origin and destination codes.", "Removed missing OD identifiers and non-finite or negative flows.", "Aggregated duplicate origin-destination pairs by summed flow."]
+      "transformations": [
+        "Renamed MSOA21CD_home to origin.",
+        "Renamed MSOA21CD_work to destination.",
+        "Renamed count to flow and coerced to numeric.",
+        "Removed county columns.",
+        "Kept only valid England/Wales MSOA origin and destination codes.",
+        "Removed missing OD identifiers and non-finite or negative flows.",
+        "Aggregated duplicate origin-destination pairs by summed flow."
+      ]
     },
     "census_msoa_OD_travel2work": {
       "title": "Census 2021 benchmark MSOA travel-to-work OD flows",
@@ -53,7 +61,16 @@
         "destination": "character",
         "flow": "numeric"
       },
-      "transformations": ["Read ODWP01EW_MSOA.csv from the local Census source if present, otherwise from the official Nomis ODWP01EW zip.", "Filtered to Place of work indicator (4 categories) code == 3.", "Renamed Middle layer Super Output Areas code to origin.", "Renamed MSOA of workplace code to destination.", "Renamed Count to flow and coerced to numeric.", "Kept only valid England/Wales MSOA origin and destination codes.", "Removed missing OD identifiers and non-finite or negative flows.", "Aggregated duplicate origin-destination pairs by summed flow."]
+      "transformations": [
+        "Read ODWP01EW_MSOA.csv from the local Census source if present, otherwise from the official Nomis ODWP01EW zip.",
+        "Filtered to Place of work indicator (4 categories) code == 3.",
+        "Renamed Middle layer Super Output Areas code to origin.",
+        "Renamed MSOA of workplace code to destination.",
+        "Renamed Count to flow and coerced to numeric.",
+        "Kept only valid England/Wales MSOA origin and destination codes.",
+        "Removed missing OD identifiers and non-finite or negative flows.",
+        "Aggregated duplicate origin-destination pairs by summed flow."
+      ]
     },
     "lad_OD_travel2work": {
       "title": "Mobile-phone-derived LAD travel-to-work OD flows",
@@ -85,7 +102,13 @@
         "destination": "character",
         "flow": "numeric"
       },
-      "transformations": ["Mapped MSOA21CD_home to LAD22CD origin using the ONS OA-LSOA-MSOA-LAD exact-fit lookup.", "Mapped MSOA21CD_work to LAD22CD destination using the same lookup.", "Renamed count to flow and coerced to numeric.", "Removed missing OD identifiers and non-finite or negative flows.", "Aggregated origin-destination LAD pairs by summed flow."]
+      "transformations": [
+        "Mapped MSOA21CD_home to LAD22CD origin using the ONS OA-LSOA-MSOA-LAD exact-fit lookup.",
+        "Mapped MSOA21CD_work to LAD22CD destination using the same lookup.",
+        "Renamed count to flow and coerced to numeric.",
+        "Removed missing OD identifiers and non-finite or negative flows.",
+        "Aggregated origin-destination LAD pairs by summed flow."
+      ]
     },
     "census_lad_OD_travel2work": {
       "title": "Census 2021 benchmark LAD/LTLA travel-to-work OD flows",
@@ -112,7 +135,16 @@
         "destination": "character",
         "flow": "numeric"
       },
-      "transformations": ["Read ODWP01EW_LTLA.csv from the local Census source if present, otherwise from the official Nomis ODWP01EW zip.", "Filtered to Place of work indicator (4 categories) code == 3.", "Renamed Lower tier local authorities code to origin.", "Renamed LTLA of workplace code to destination.", "Renamed Count to flow and coerced to numeric.", "Kept only valid England/Wales local authority origin and destination codes.", "Removed missing OD identifiers and non-finite or negative flows.", "Aggregated duplicate origin-destination pairs by summed flow."]
+      "transformations": [
+        "Read ODWP01EW_LTLA.csv from the local Census source if present, otherwise from the official Nomis ODWP01EW zip.",
+        "Filtered to Place of work indicator (4 categories) code == 3.",
+        "Renamed Lower tier local authorities code to origin.",
+        "Renamed LTLA of workplace code to destination.",
+        "Renamed Count to flow and coerced to numeric.",
+        "Kept only valid England/Wales local authority origin and destination codes.",
+        "Removed missing OD identifiers and non-finite or negative flows.",
+        "Aggregated duplicate origin-destination pairs by summed flow."
+      ]
     },
     "msoa_covariates": {
       "title": "Census 2021 MSOA covariates",
@@ -191,7 +223,15 @@
         "per_NS_SeC_L13_routine": "numeric",
         "rural_pct": "numeric"
       },
-      "transformations": ["Read combined-data-msoa.csv from the local Census 2021 topic-summary covariate source.", "Selected the requested covariates using dictionary.csv var_label5 names.", "Renamed geography.code to area, geography to name, and date to year.", "Kept per_ukborn, per_age_20.29, per_age_70plus, per_level4, per_hh_no_centralheat, per_NS_SeC_L13_routine, and rural_pct.", "Renamed source column per_age_20-29 to label-5/R-facing name per_age_20.29.", "Coerced year to integer and covariates to numeric percentages.", "Validated unique MSOA area codes, non-missing identifiers, finite covariates, and coverage of packaged MSOA OD areas."]
+      "transformations": [
+        "Read combined-data-msoa.csv from the local Census 2021 topic-summary covariate source.",
+        "Selected the requested covariates using dictionary.csv var_label5 names.",
+        "Renamed geography.code to area, geography to name, and date to year.",
+        "Kept per_ukborn, per_age_20.29, per_age_70plus, per_level4, per_hh_no_centralheat, per_NS_SeC_L13_routine, and rural_pct.",
+        "Renamed source column per_age_20-29 to label-5/R-facing name per_age_20.29.",
+        "Coerced year to integer and covariates to numeric percentages.",
+        "Validated unique MSOA area codes, non-missing identifiers, finite covariates, and coverage of packaged MSOA OD areas."
+      ]
     },
     "lad_covariates": {
       "title": "Census 2021 LAD covariates",
@@ -270,7 +310,15 @@
         "per_NS_SeC_L13_routine": "numeric",
         "rural_pct": "numeric"
       },
-      "transformations": ["Read combined-data-lad.csv from the local Census 2021 topic-summary covariate source.", "Selected the requested covariates using dictionary.csv var_label5 names.", "Renamed geography.code to area, geography to name, and date to year.", "Kept per_ukborn, per_age_20.29, per_age_70plus, per_level4, per_hh_no_centralheat, per_NS_SeC_L13_routine, and rural_pct.", "Renamed source column per_age_20-29 to label-5/R-facing name per_age_20.29.", "Coerced year to integer and covariates to numeric percentages.", "Validated unique LAD/LTLA area codes, non-missing identifiers, finite covariates, and coverage of packaged LAD/LTLA OD areas."]
+      "transformations": [
+        "Read combined-data-lad.csv from the local Census 2021 topic-summary covariate source.",
+        "Selected the requested covariates using dictionary.csv var_label5 names.",
+        "Renamed geography.code to area, geography to name, and date to year.",
+        "Kept per_ukborn, per_age_20.29, per_age_70plus, per_level4, per_hh_no_centralheat, per_NS_SeC_L13_routine, and rural_pct.",
+        "Renamed source column per_age_20-29 to label-5/R-facing name per_age_20.29.",
+        "Coerced year to integer and covariates to numeric percentages.",
+        "Validated unique LAD/LTLA area codes, non-missing identifiers, finite covariates, and coverage of packaged LAD/LTLA OD areas."
+      ]
     },
     "coverage_lad": {
       "title": "LAD mobile-phone coverage estimates",
@@ -302,7 +350,15 @@
         "population": "integer",
         "user_count": "numeric"
       },
-      "transformations": ["Read LAD-level aggregate active-user coverage counts derived from the Zenodo mobile-phone-derived data release.", "Kept name, population, and multiapp2_population.", "Set date to 2021.", "Matched LAD/LTLA area codes from lad_covariates by LAD/LTLA name.", "Renamed multiapp2_population to user_count.", "Coerced population to integer and user_count to numeric.", "Validated unique LAD/LTLA codes, non-missing identifiers, and finite non-negative population and user counts."]
+      "transformations": [
+        "Read LAD-level aggregate active-user coverage counts derived from the Zenodo mobile-phone-derived data release.",
+        "Kept name, population, and multiapp2_population.",
+        "Set date to 2021.",
+        "Matched LAD/LTLA area codes from lad_covariates by LAD/LTLA name.",
+        "Renamed multiapp2_population to user_count.",
+        "Coerced population to integer and user_count to numeric.",
+        "Validated unique LAD/LTLA codes, non-missing identifiers, and finite non-negative population and user counts."
+      ]
     },
     "lad_centroids": {
       "title": "LAD centroid coordinates",
@@ -329,7 +385,84 @@
         "longitude": "numeric",
         "latitude": "numeric"
       },
-      "transformations": ["Read LAD_DEC_2021_GB_BFC from the ONS LAD December 2021 GB boundary GeoPackage.", "Kept LAD21CD, LAD21NM, BNG_E, BNG_N, LONG, and LAT.", "Renamed LAD21CD to area and LAD21NM to name.", "Renamed BNG_E and BNG_N to easting and northing.", "Renamed LONG and LAT to longitude and latitude.", "Validated unique area identifiers and finite coordinate values."]
+      "transformations": [
+        "Read LAD_DEC_2021_GB_BFC from the ONS LAD December 2021 GB boundary GeoPackage.",
+        "Kept LAD21CD, LAD21NM, BNG_E, BNG_N, LONG, and LAT.",
+        "Renamed LAD21CD to area and LAD21NM to name.",
+        "Renamed BNG_E and BNG_N to easting and northing.",
+        "Renamed LONG and LAT to longitude and latitude.",
+        "Validated unique area identifiers and finite coordinate values."
+      ]
+    },
+    "coverage_msoa": {
+      "title": "MSOA mobile-phone coverage estimates",
+      "object_name": "coverage_msoa",
+      "source_institution": "DEBIAS active-population-bias derived outputs",
+      "source_file_name": "coverage_msoa.rda",
+      "source_file_size_bytes": 78066,
+      "source_sha256": "1784b263c80cb276a485765cebe99c278b6497ceaf5d3536d11d8cc774504843",
+      "source_access_note": "Build uses a local derived RDA from /Volumes/DEBIAS/data/outputs/mapp2/census-month/populations/active-population-bias.",
+      "source_license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "source_license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source_license_note": "Active-user counts are derived from the same CC BY 4.0 Zenodo mobile-phone-derived data release used for the packaged observed travel-to-work OD assets. Benchmark population counts are ONS-derived under the Open Government Licence v3.0.",
+      "privacy_release_note": "The packaged table contains MSOA-level aggregate counts only. It does not contain individual records, device identifiers, raw trajectories, or raw mobile-phone data.",
+      "benchmark_population_column": "population",
+      "active_user_column": "user_count",
+      "packaged_csv_file": "inst/extdata/coverage_msoa.csv.gz",
+      "packaged_csv_size_bytes": 85801,
+      "packaged_csv_sha256": "c65053f099e059bf094fb86b0f41f097cdf076eb87dc6e24475b8b03fa75fbb3",
+      "packaged_rda_file": "data/coverage_msoa.rda",
+      "packaged_rda_size_bytes": 39100,
+      "packaged_rda_sha256": "7237b226b7617f1ed04523b0ee4d10476d718840d58161fbcfd998e7ab8b2096",
+      "row_count": 7264,
+      "columns": {
+        "date": "integer",
+        "name": "character",
+        "code": "character",
+        "population": "integer",
+        "user_count": "numeric"
+      },
+      "transformations": [
+        "Read MSOA-level aggregate active-user coverage counts from coverage_msoa.rda.",
+        "Kept date, MSOA21CD, name, population, and user_count.",
+        "Renamed MSOA21CD to code.",
+        "Removed rows without valid England/Wales MSOA codes.",
+        "Coerced date and population to integer and user_count to numeric.",
+        "Validated unique MSOA codes, non-missing identifiers, finite non-negative population and user counts, and exact code coverage against msoa_covariates."
+      ]
+    },
+    "msoa_centroids": {
+      "title": "MSOA centroid coordinates",
+      "object_name": "msoa_centroids",
+      "source_institution": "DEBIAS geography centroid inputs",
+      "source_file_name": "msoa_centroids.rds",
+      "source_file_size_bytes": 147429,
+      "source_sha256": "927c33d77ca1e90ecaed192e753596baa7081db8cb6651dd94674d68bf1bca59",
+      "source_access_note": "Build uses a local RDS from /Volumes/DEBIAS/data/inputs/geographies/centroids.",
+      "source_license": "Open Government Licence v3.0",
+      "source_license_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "packaged_csv_file": "inst/extdata/msoa_centroids.csv.gz",
+      "packaged_csv_size_bytes": 212993,
+      "packaged_csv_sha256": "702cdd13d6a4d88230045d8b446ca9fb40cb7d33e76773c17907661d13450df9",
+      "packaged_rda_file": "data/msoa_centroids.rda",
+      "packaged_rda_size_bytes": 84500,
+      "packaged_rda_sha256": "299709a0eaaf880d847976c254c0795c3081877860c99d6e1a8559bb10fa2f96",
+      "row_count": 7264,
+      "columns": {
+        "area": "character",
+        "name": "character",
+        "easting": "numeric",
+        "northing": "numeric",
+        "longitude": "numeric",
+        "latitude": "numeric"
+      },
+      "transformations": [
+        "Read msoa_centroids.rds from the local DEBIAS geography centroid input.",
+        "Kept area, name, easting, northing, longitude, and latitude.",
+        "Kept only valid England/Wales MSOA codes.",
+        "Coerced coordinate columns to numeric.",
+        "Validated unique area identifiers, finite coordinate values, and coverage of packaged MSOA OD areas."
+      ]
     }
   },
   "planned_assets": {

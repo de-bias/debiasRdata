@@ -112,6 +112,10 @@ test_that("package data objects satisfy the debiasR contract", {
     lad_centroids,
     metadata$datasets$lad_centroids
   )
+  check_centroid_contract(
+    msoa_centroids,
+    metadata$datasets$msoa_centroids
+  )
   check_covariate_contract(
     msoa_covariates,
     metadata$datasets$msoa_covariates,
@@ -126,6 +130,10 @@ test_that("package data objects satisfy the debiasR contract", {
     coverage_lad,
     metadata$datasets$coverage_lad
   )
+  check_coverage_contract(
+    coverage_msoa,
+    metadata$datasets$coverage_msoa
+  )
   expect_true(all(unique(c(
     lad_OD_travel2work$origin,
     lad_OD_travel2work$destination
@@ -137,11 +145,18 @@ test_that("package data objects satisfy the debiasR contract", {
     census_msoa_OD_travel2work$destination
   )) %in% msoa_covariates$area))
   expect_true(all(unique(c(
+    msoa_OD_travel2work$origin,
+    msoa_OD_travel2work$destination,
+    census_msoa_OD_travel2work$origin,
+    census_msoa_OD_travel2work$destination
+  )) %in% msoa_centroids$area))
+  expect_true(all(unique(c(
     lad_OD_travel2work$origin,
     lad_OD_travel2work$destination,
     census_lad_OD_travel2work$origin,
     census_lad_OD_travel2work$destination
   )) %in% lad_covariates$area))
+  expect_setequal(coverage_msoa$code, msoa_covariates$area)
 })
 
 test_that("installed normalized CSV assets match recorded metadata", {
@@ -150,18 +165,22 @@ test_that("installed normalized CSV assets match recorded metadata", {
   lad_mpd_path <- debiasRdata_path("lad_OD_travel2work")
   lad_census_path <- debiasRdata_path("census_lad_OD_travel2work")
   lad_centroids_path <- debiasRdata_path("lad_centroids")
+  msoa_centroids_path <- debiasRdata_path("msoa_centroids")
   msoa_covariates_path <- debiasRdata_path("msoa_covariates")
   lad_covariates_path <- debiasRdata_path("lad_covariates")
   coverage_lad_path <- debiasRdata_path("coverage_lad")
+  coverage_msoa_path <- debiasRdata_path("coverage_msoa")
 
   expect_true(file.exists(mpd_path))
   expect_true(file.exists(census_path))
   expect_true(file.exists(lad_mpd_path))
   expect_true(file.exists(lad_census_path))
   expect_true(file.exists(lad_centroids_path))
+  expect_true(file.exists(msoa_centroids_path))
   expect_true(file.exists(msoa_covariates_path))
   expect_true(file.exists(lad_covariates_path))
   expect_true(file.exists(coverage_lad_path))
+  expect_true(file.exists(coverage_msoa_path))
   expect_equal(
     file_sha256(mpd_path),
     metadata$datasets$msoa_OD_travel2work$packaged_csv_sha256
@@ -183,6 +202,10 @@ test_that("installed normalized CSV assets match recorded metadata", {
     metadata$datasets$lad_centroids$packaged_csv_sha256
   )
   expect_equal(
+    file_sha256(msoa_centroids_path),
+    metadata$datasets$msoa_centroids$packaged_csv_sha256
+  )
+  expect_equal(
     file_sha256(msoa_covariates_path),
     metadata$datasets$msoa_covariates$packaged_csv_sha256
   )
@@ -193,6 +216,10 @@ test_that("installed normalized CSV assets match recorded metadata", {
   expect_equal(
     file_sha256(coverage_lad_path),
     metadata$datasets$coverage_lad$packaged_csv_sha256
+  )
+  expect_equal(
+    file_sha256(coverage_msoa_path),
+    metadata$datasets$coverage_msoa$packaged_csv_sha256
   )
 })
 
