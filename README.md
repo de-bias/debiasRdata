@@ -51,11 +51,18 @@ directly by `ODWP01EW_LTLA.csv`.
 lets `debiasR` compute selected-area LAD distances without packaging a full OD
 distance matrix.
 
+`msoa_centroids` contains MSOA representative coordinates. It lets `debiasR`
+compute selected-area MSOA distances without packaging a full OD distance
+matrix.
+
 `msoa_covariates` and `lad_covariates` contain selected Census 2021
 topic-summary covariates for MSOA and LAD/LTLA areas.
 
 `coverage_lad` contains LAD/LTLA benchmark population counts and mobile-phone-
 derived active-user counts for coverage-bias examples.
+
+`coverage_msoa` contains the corresponding MSOA benchmark population counts and
+mobile-phone-derived active-user counts for coverage-bias examples.
 
 The four OD datasets use the same normalized schema:
 
@@ -80,13 +87,13 @@ The two covariate datasets use this schema:
 | `per_NS_SeC_L13_routine` | numeric | Percentage in NS-SeC L13 routine occupations |
 | `rural_pct` | numeric | Percentage rural |
 
-The coverage dataset uses this schema:
+The coverage datasets use this schema:
 
 | Column | Type | Meaning |
 | --- | --- | --- |
 | `date` | integer | Reference year |
-| `name` | character | LAD/LTLA name |
-| `code` | character | LAD/LTLA code |
+| `name` | character | MSOA or LAD/LTLA name |
+| `code` | character | MSOA or LAD/LTLA code |
 | `population` | integer | Benchmark population count |
 | `user_count` | numeric | Mobile-phone-derived active-user count |
 
@@ -100,9 +107,11 @@ head(census_msoa_OD_travel2work)
 head(lad_OD_travel2work)
 head(census_lad_OD_travel2work)
 head(lad_centroids)
+head(msoa_centroids)
 head(msoa_covariates)
 head(lad_covariates)
 head(coverage_lad)
+head(coverage_msoa)
 ```
 
 `debiasR` consumes these objects conditionally:
@@ -123,9 +132,11 @@ debiasRdata_path("census_msoa_OD_travel2work")
 debiasRdata_path("lad_OD_travel2work")
 debiasRdata_path("census_lad_OD_travel2work")
 debiasRdata_path("lad_centroids")
+debiasRdata_path("msoa_centroids")
 debiasRdata_path("msoa_covariates")
 debiasRdata_path("lad_covariates")
 debiasRdata_path("coverage_lad")
+debiasRdata_path("coverage_msoa")
 ```
 
 The helper only locates installed files. It does not download data during
@@ -182,6 +193,12 @@ The LAD centroid table is derived from:
   northing, and longitude / latitude fields were retained and renamed to
   `area`, `name`, `easting`, `northing`, `longitude`, and `latitude`.
 
+The MSOA centroid table is derived from the local DEBIAS geography centroid
+input `msoa_centroids.rds`, available under the Open Government Licence v3.0.
+The packaged table keeps MSOA code, MSOA name, British National Grid easting /
+northing, and longitude / latitude fields under the same schema as
+`lad_centroids`.
+
 The covariate tables are derived from:
 
 - Collection: Census 2021 topic-summary inputs
@@ -204,12 +221,23 @@ count to `user_count`, sets `date` to 2021, and maps LAD/LTLA codes from
 it does not contain individual records, device identifiers, raw trajectories, or
 raw mobile-phone data.
 
+The MSOA coverage table is derived from the local DEBIAS
+`coverage_msoa.rda` active-population-bias output. The active-user counts are
+derived from the same Zenodo mobile-phone-derived data release used for the
+packaged observed travel-to-work OD assets, licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0). Benchmark population counts are
+ONS-derived under the Open Government Licence v3.0. The packaged table keeps
+`date`, MSOA `name`, benchmark `population`, and aggregate active-user
+`user_count`, renames `MSOA21CD` to `code`, and removes rows without valid MSOA
+codes. It contains MSOA-level aggregate counts only; it does not contain
+individual records, device identifiers, raw trajectories, or raw mobile-phone
+data.
+
 Build metadata, checksums, row counts, and transformation notes are recorded in
 `inst/metadata/source-metadata.json`.
 
 ## Planned data
 
 Full OD distance tables are not packaged. For LAD examples, `debiasR` computes
-selected-area distances from `lad_centroids`. For MSOA examples, a real
-`msoa_OD_distance` or `msoa_centroids` asset would still need to be added before
-distance-aware empirical Bayesian rendering.
+selected-area distances from `lad_centroids`. For MSOA examples, `debiasR` can
+compute selected-area distances from `msoa_centroids`.
