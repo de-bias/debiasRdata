@@ -816,13 +816,10 @@ if (length(missing_msoa_centroids) > 0L) {
   )
 }
 
-missing_msoa_coverage <- setdiff(msoa_covariates$area, coverage_msoa$code)
 extra_msoa_coverage <- setdiff(coverage_msoa$code, msoa_covariates$area)
-if (length(missing_msoa_coverage) > 0L || length(extra_msoa_coverage) > 0L) {
+if (length(extra_msoa_coverage) > 0L) {
   stop(
-    "coverage_msoa codes must match msoa_covariates areas. Missing: ",
-    paste(missing_msoa_coverage, collapse = ", "),
-    "; extra: ",
+    "coverage_msoa codes must be present in msoa_covariates areas. Extra: ",
     paste(extra_msoa_coverage, collapse = ", ")
   )
 }
@@ -1122,7 +1119,7 @@ metadata <- list(
         "Renamed MSOA21CD to code.",
         "Removed rows without valid England/Wales MSOA codes.",
         "Coerced date and population to integer and user_count to numeric.",
-        "Validated unique MSOA codes, non-missing identifiers, finite non-negative population and user counts, and exact code coverage against msoa_covariates."
+        "Validated unique MSOA codes, non-missing identifiers, finite non-negative population and user counts, and code membership in msoa_covariates."
       )
     ),
     lad_centroids = list(

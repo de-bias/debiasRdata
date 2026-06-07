@@ -269,7 +269,7 @@
 #' Middle Layer Super Output Area (MSOA) coverage estimates comparing aggregate
 #' mobile-phone-derived active-user counts with benchmark population counts.
 #'
-#' @format A data frame with 7,264 rows and 5 variables:
+#' @format A data frame with 6,906 rows and 5 variables:
 #' \describe{
 #'   \item{date}{Integer. Reference year.}
 #'   \item{name}{Character. MSOA name.}

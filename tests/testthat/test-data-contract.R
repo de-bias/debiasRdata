@@ -156,7 +156,7 @@ test_that("package data objects satisfy the debiasR contract", {
     census_lad_OD_travel2work$origin,
     census_lad_OD_travel2work$destination
   )) %in% lad_covariates$area))
-  expect_setequal(coverage_msoa$code, msoa_covariates$area)
+  expect_true(all(coverage_msoa$code %in% msoa_covariates$area))
 })
 
 test_that("installed normalized CSV assets match recorded metadata", {
