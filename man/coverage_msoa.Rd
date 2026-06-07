@@ -5,7 +5,7 @@
 \alias{coverage_msoa}
 \title{MSOA mobile-phone coverage estimates}
 \format{
-A data frame with 7,264 rows and 5 variables:
+A data frame with 6,906 rows and 5 variables:
 \describe{
 \item{date}{Integer. Reference year.}
 \item{name}{Character. MSOA name.}

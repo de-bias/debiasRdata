@@ -1,6 +1,6 @@
 {
   "package": "debiasRdata",
-  "build_date": "2026-06-06",
+  "build_date": "2026-06-07",
   "built_with": "R version 4.5.2 (2025-10-31)",
   "datasets": {
     "msoa_OD_travel2work": {
@@ -399,8 +399,8 @@
       "object_name": "coverage_msoa",
       "source_institution": "DEBIAS active-population-bias derived outputs",
       "source_file_name": "coverage_msoa.rda",
-      "source_file_size_bytes": 78066,
-      "source_sha256": "1784b263c80cb276a485765cebe99c278b6497ceaf5d3536d11d8cc774504843",
+      "source_file_size_bytes": 68491,
+      "source_sha256": "e3a8618087177d4aee43b60848b929fb63fd006c49a3d087a3b010aa240500f9",
       "source_access_note": "Build uses a local derived RDA from /Volumes/DEBIAS/data/outputs/mapp2/census-month/populations/active-population-bias.",
       "source_license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
       "source_license_url": "https://creativecommons.org/licenses/by/4.0/",
@@ -409,12 +409,12 @@
       "benchmark_population_column": "population",
       "active_user_column": "user_count",
       "packaged_csv_file": "inst/extdata/coverage_msoa.csv.gz",
-      "packaged_csv_size_bytes": 85801,
-      "packaged_csv_sha256": "c65053f099e059bf094fb86b0f41f097cdf076eb87dc6e24475b8b03fa75fbb3",
+      "packaged_csv_size_bytes": 71556,
+      "packaged_csv_sha256": "4c03d5ae7e8b3f91d6841789e669791bad2e1fd5c50a71aa48966b94e020aac9",
       "packaged_rda_file": "data/coverage_msoa.rda",
-      "packaged_rda_size_bytes": 39100,
-      "packaged_rda_sha256": "7237b226b7617f1ed04523b0ee4d10476d718840d58161fbcfd998e7ab8b2096",
-      "row_count": 7264,
+      "packaged_rda_size_bytes": 30976,
+      "packaged_rda_sha256": "b4a4a90aaa37787ea6e2c1e427cfc89b49176a092a260f20678c8da02bfef36c",
+      "row_count": 6906,
       "columns": {
         "date": "integer",
         "name": "character",
@@ -428,7 +428,7 @@
         "Renamed MSOA21CD to code.",
         "Removed rows without valid England/Wales MSOA codes.",
         "Coerced date and population to integer and user_count to numeric.",
-        "Validated unique MSOA codes, non-missing identifiers, finite non-negative population and user counts, and exact code coverage against msoa_covariates."
+        "Validated unique MSOA codes, non-missing identifiers, finite non-negative population and user counts, and code membership in msoa_covariates."
       ]
     },
     "msoa_centroids": {
